@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070b14">
+<title>EMG Monitor</title>
+<style>
+:root{
+  --bg:#070b14; --bg2:#0b1220; --card:rgba(20,30,52,.72); --card-solid:#111a2e; --line:rgba(148,163,184,.16);
+  --text:#eef2f8; --muted:#8b9bb4; --dim:#5b6b86;
+  --cyan:#22d3ee; --blue:#3b82f6; --emg:#fb7185; --green:#34d399; --amber:#fbbf24; --violet:#a78bfa; --red:#f87171;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}
+html{background:var(--bg)}
+body{
+  min-height:100vh; color:var(--text);
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.13), transparent 60%),
+    radial-gradient(700px 500px at -10% 10%, rgba(59,130,246,.12), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:1100px;margin:0 auto}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .dim{color:var(--dim)}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.wrapx{flex-wrap:wrap}
+
+/* ---------- Header ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.brand>div:last-child{min-width:0}
+.pill{flex:none}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px;height:20px;padding:0;border-radius:6px;border:1.5px solid var(--dim);background:rgba(0,0,0,.3);display:inline-grid;place-content:center;flex:none}
+input[type=checkbox]:checked{background:var(--cyan);border-color:var(--cyan)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #04212a;border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.stat .v.sm{font-size:13px;white-space:nowrap}
+.logo{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,#22d3ee,#3b82f6);box-shadow:0 6px 22px rgba(34,211,238,.35)}
+.logo svg{width:24px;height:24px}
+.brand h1{font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
+.brand p{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:99px;font-size:13px;font-weight:600;
+  background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(248,113,113,.6)}
+.dot.ok{background:var(--green);animation:pulse 2s infinite;--c:52,211,153}
+.dot.wait{background:var(--amber);animation:pulse 1s infinite;--c:251,191,36}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--c),.55)}70%{box-shadow:0 0 0 8px rgba(var(--c),0)}100%{box-shadow:0 0 0 0 rgba(var(--c),0)}}
+
+/* ---------- Cards / buttons ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 i{width:6px;height:6px;border-radius:2px;background:var(--cyan);display:inline-block}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);
+  border-radius:12px;padding:10px 14px;font-size:14px;font-weight:650;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.38}
+.btn.primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#be123c);border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.violet{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.btn.violet.held{box-shadow:0 0 0 3px rgba(167,139,250,.4),0 0 24px rgba(167,139,250,.7)}
+.seg{display:flex;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg button{flex:1;background:none;border:none;color:var(--muted);padding:7px 8px;font-size:12px;font-weight:650;border-radius:8px;white-space:nowrap}
+.seg button.active{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+input,select{background:rgba(0,0,0,.3);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:16px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--cyan)}
+input[type=range]{padding:0;border:none;background:none;accent-color:var(--cyan);height:28px}
+.field label,.lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600;letter-spacing:.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}
+.chk input{width:20px;height:20px;accent-color:var(--cyan);padding:0}
+
+/* ---------- Metrics ---------- */
+.metrics{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-width:0}
+.tile .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-size:32px;font-weight:760;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
+.tile .v small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.gauge{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:9px;position:relative;overflow:visible}
+.gauge>b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width .08s linear}
+.gauge>u{position:absolute;top:-3px;width:2px;height:12px;background:var(--green);border-radius:1px;display:none}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:760;margin-top:12px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
+.state.on{background:rgba(52,211,153,.18);color:var(--green);box-shadow:0 0 18px rgba(52,211,153,.35)}
+.state i{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+/* ---------- Chart ---------- */
+.chartcard{position:relative;transition:box-shadow .15s,border-color .15s}
+.chartcard.hot{border-color:rgba(52,211,153,.7);box-shadow:0 0 0 1px rgba(52,211,153,.35),0 0 38px rgba(52,211,153,.22)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-weight:600}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend i.dash{background:none!important;border-top:2px dashed currentColor;height:0}
+#liveCanvas{width:100%;height:290px;display:block;background:linear-gradient(180deg,#060a14,#080e1b);border-radius:14px;border:1px solid var(--line);margin:10px 0}
+.nodata{position:absolute;left:0;right:0;top:50%;text-align:center;color:var(--dim);font-size:13px;pointer-events:none;transform:translateY(-10px)}
+
+/* ---------- Detection ---------- */
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat .k{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.stat .v{font-size:16px;font-weight:720;margin-top:2px}
+.prog{height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin:8px 0;display:none}
+.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .1s linear}
+.calibtxt{font-size:12.5px;color:var(--amber);margin-top:6px;line-height:1.4}
+
+/* ---------- Events ---------- */
+.sumrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media (min-width:700px){.sumrow{grid-template-columns:repeat(4,1fr)}}
+.ev{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:none}
+.ev .n{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:760;font-size:13px;background:rgba(52,211,153,.16);color:var(--green)}
+.ev .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.ev .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:3px}
+.empty{padding:30px 10px;text-align:center;color:var(--dim);font-size:14px;line-height:1.5}
+
+/* ---------- History ---------- */
+.sess{border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:16px;padding:13px;margin-bottom:12px}
+.sess h3{font-size:16px;font-weight:720;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.chip{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text)}
+.chip b{color:var(--cyan);font-weight:760}
+canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#060a14;border:1px solid var(--line)}
+.detail{margin-top:10px;display:none}
+.evalbox{border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.08);border-radius:14px;padding:11px;margin-top:8px}
+.evalbox h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}
+.evgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.evgrid .stat{background:rgba(0,0,0,.28)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+
+/* ---------- Tabs ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(7,11,20,.92) 40%)}
+.tabs>div{display:flex;gap:4px;padding:5px;border-radius:22px;background:rgba(17,26,46,.92);border:1px solid var(--line);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);width:100%;max-width:440px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:none;background:none;color:var(--muted);
+  font-size:11px;font-weight:700;border-radius:17px}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.active{background:rgba(34,211,238,.14);color:var(--cyan)}
+.tabs .bd{position:absolute;margin:-3px 0 0 14px;background:var(--green);color:#04210f;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px;display:none}
+
+.page{display:none}.page.active{display:block}
+#flashOverlay{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;z-index:40;
+  box-shadow:inset 0 0 90px 10px rgba(52,211,153,.55)}
+
+/* ---------- CSV modal ---------- */
+#csvModal{display:none;position:fixed;inset:0;background:rgba(2,6,14,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:60;padding:20px;align-items:center;justify-content:center}
+#csvModal .box{background:var(--card-solid);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:520px}
+#csvModal textarea{width:100%;height:200px;background:#050811;color:#cbd5e1;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;margin:10px 0}
+
+/* ---------- Wide screens (προβολή σε laptop) ---------- */
+@media (min-width:900px){
+  body{padding-left:24px;padding-right:24px}
+  #tab-live.active{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+  #tab-live .colL,#tab-live .colR{min-width:0}
+  #liveCanvas{height:380px}
+  .metrics{grid-template-columns:1.25fr 1fr 1fr}
+}
+@media (max-width:380px){
+  .tile .v{font-size:26px}
+  .stats4{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="flashOverlay"></div>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 14 3-9 1.5 2H22"/></svg></div>
+    <div><h1>EMG Monitor</h1><p>Επιφανειακός ΗΜΓ · 1 κανάλι · BLE</p></div>
+  </div>
+  <div class="pill"><span id="bleDot" class="dot"></span><span id="bleLabel">Αποσυνδεδεμένο</span></div>
+</header>
+
+<div class="row wrapx" style="margin-bottom:12px;gap:8px">
+  <button id="btnConnect" class="btn primary" style="flex:1.4">Σύνδεση BLE</button>
+  <button id="btnDemo" class="btn" style="flex:1">Demo</button>
+  <button id="btnStatus" class="btn" style="flex:1" disabled>Status</button>
+</div>
+<div class="row between" style="margin:-4px 2px 12px;gap:10px">
+  <label class="chk" style="font-size:12px;color:var(--muted)"><input type="checkbox" id="chkAllDev"> Εμφάνιση όλων των συσκευών</label>
+  <span id="rateInfo" class="mono muted" style="font-size:12px">0 Hz · 0 fps</span>
+</div>
+<div id="statusLine" class="mono dim" style="font-size:11px;margin:-6px 2px 12px;word-break:break-all"></div>
+
+<!-- ============ ΖΩΝΤΑΝΟ ============ -->
+<div id="tab-live" class="page active">
+ <div class="colL">
+  <div class="metrics">
+    <div class="tile">
+      <div class="k">RMS</div>
+      <div class="v mono"><span id="rmsVal">0.0</span><small>µV</small></div>
+      <div class="gauge"><b id="gaugeBar"></b><u id="gaugeOn"></u></div>
+    </div>
+    <div class="tile">
+      <div class="k">Κατάσταση</div>
+      <span id="stateBadge" class="state"><i></i><span id="stateTxt">ΗΡΕΜΙΑ</span></span>
+    </div>
+    <div class="tile">
+      <div class="k">Συσπάσεις</div>
+      <div class="row between"><div class="v mono" id="cntTxt">0</div>
+      <button id="btnResetCnt" class="btn sm ghost" title="Μηδενισμός">↺</button></div>
+    </div>
+  </div>
+
+  <div class="card chartcard" id="chartCard">
+    <div class="row between wrapx" style="gap:8px">
+      <div class="legend">
+        <span><i style="background:var(--emg)"></i>ΗΜΓ</span>
+        <span><i style="background:var(--cyan)"></i>RMS</span>
+        <span style="color:var(--green)"><i class="dash"></i>T<sub>on</sub></span>
+        <span style="color:var(--amber)"><i class="dash"></i>T<sub>off</sub></span>
+        <span><i style="background:var(--violet)"></i>Marker</span>
+      </div>
+    </div>
+    <canvas id="liveCanvas"></canvas>
+    <div class="nodata" id="noData">Σύνδεσε τη συσκευή ή πάτα Demo</div>
+    <div class="row" style="gap:8px">
+      <div class="seg" id="scaleSeg" style="flex:1.4">
+        <button data-v="500">±500</button><button data-v="1000">±1000</button>
+        <button data-v="1500" class="active">±1500</button><button data-v="2000">±2000</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <div class="seg" id="viewSeg" style="flex:1.3">
+        <button data-v="overlay" class="active">Υπερθεμένη</button><button data-v="split">Διπλή</button>
+      </div>
+      <div class="seg" id="winSeg" style="flex:1">
+        <button data-v="100">RMS 100</button><button data-v="200" class="active">RMS 200</button>
+      </div>
+    </div>
+  </div>
+ </div>
+
+ <div class="colR">
+  <div class="card">
+    <h2><i></i>Ανίχνευση σύσπασης</h2>
+    <div class="row between" style="gap:10px">
+      <div class="calibtxt" id="calibTxt" style="margin:0;flex:1">Μη βαθμονομημένο. Χαλάρωσε τον μυ και πάτα Βαθμονόμηση.</div>
+      <button id="btnCalib" class="btn primary" disabled>Βαθμονόμηση 4 s</button>
+    </div>
+    <div id="calibProgWrap" class="prog"><div id="calibProgBar"></div></div>
+    <div class="stats4">
+      <div class="stat"><div class="k">μ₀</div><div class="v mono" id="stMu">–</div></div>
+      <div class="stat"><div class="k">σ₀</div><div class="v mono" id="stSig">–</div></div>
+      <div class="stat"><div class="k" style="color:var(--green)">T on</div><div class="v mono" id="stOn">–</div></div>
+      <div class="stat"><div class="k" style="color:var(--amber)">T off</div><div class="v mono" id="stOff">–</div></div>
+    </div>
+    <div class="row between"><span class="lbl" style="margin:0">Παράμετρος h</span><span class="mono" style="font-size:18px;font-weight:760;color:var(--cyan)" id="hVal">3.0</span></div>
+    <input id="hSlider" type="range" min="1" max="15" step="0.5" value="3">
+    <div class="grid2" style="margin-top:4px">
+      <div class="field"><label>Ελάχιστη διάρκεια (ms)</label><input id="minDurIn" type="number" value="50" min="20" max="300" step="10" inputmode="numeric"></div>
+      <div class="field"><label>Hold-off λήξης (ms)</label><input id="minOffIn" type="number" value="300" min="0" max="1000" step="50" inputmode="numeric"></div>
+    </div>
+    <div class="row" style="margin-top:12px;gap:20px">
+      <label class="chk"><input type="checkbox" id="chkFlash" checked> Οπτικός παλμός</label>
+      <label class="chk"><input type="checkbox" id="chkBeep" checked> Ήχος</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i></i>Καταγραφή συνεδρίας</h2>
+    <div class="grid2">
+      <div class="field"><label>Κωδικός (όχι όνομα)</label><input id="inSubject" type="text" value="S01" autocapitalize="characters"></div>
+      <div class="field"><label>Πλευρά</label><select id="inSide"><option>Δεξιά</option><option>Αριστερά</option></select></div>
+      <div class="field"><label>Μυς</label><select id="inMuscle">
+        <option>Δικέφαλος βραχιόνιος</option><option>Καμπτήρες αντιβραχίονα</option><option>Εκτείνοντες αντιβραχίονα</option><option>Άλλος μυς</option></select></div>
+      <div class="field"><label>Πρωτόκολλο</label><input id="inProto" type="text" value="10x3s Ισομετρικές"></div>
+    </div>
+    <div class="row" style="margin-top:14px;gap:10px">
+      <button id="btnRec" class="btn primary" style="flex:1.4;padding:15px;font-size:15px" disabled>● Έναρξη καταγραφής</button>
+      <button id="btnMarker" class="btn violet" style="flex:1;padding:15px">Κράτα: Marker</button>
+    </div>
+    <div class="note">Το Marker πατιέται από δεύτερο μέλος της ομάδας όσο διαρκεί η σύσπαση. Χρησιμοποιείται ως αναφορά για τον υπολογισμό ευαισθησίας, PPV και F1.</div>
+  </div>
+ </div>
+</div>
+
+<!-- ============ ΣΥΣΠΑΣΕΙΣ ============ -->
+<div id="tab-events" class="page">
+  <div class="sumrow">
+    <div class="tile"><div class="k">Πλήθος</div><div class="v mono" id="sumN">0</div></div>
+    <div class="tile"><div class="k">Μέση διάρκεια</div><div class="v mono"><span id="sumDur">–</span><small>s</small></div></div>
+    <div class="tile"><div class="k">Μέσο max RMS</div><div class="v mono"><span id="sumPk">–</span><small>µV</small></div></div>
+    <div class="tile"><div class="k">Μέση καθυστέρηση</div><div class="v mono"><span id="sumLat">–</span><small>ms</small></div></div>
+  </div>
+  <div class="card">
+    <div class="row between" style="margin-bottom:4px"><h2 style="margin:0"><i></i>Συσπάσεις τρέχουσας συνεδρίας</h2>
+      <button id="btnClearEv" class="btn sm">Καθαρισμός</button></div>
+    <div id="eventsList"></div>
+  </div>
+</div>
+
+<!-- ============ ΙΣΤΟΡΙΚΟ ============ -->
+<div id="tab-history" class="page">
+  <div class="card">
+    <h2><i></i>Ιστορικό συνεδριών</h2>
+    <div class="note" style="margin:-4px 0 12px">Τα δεδομένα αποθηκεύονται μόνο τοπικά σε αυτή τη συσκευή (IndexedDB).</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+</div>
+
+<div id="csvModal">
+  <div class="box">
+    <div class="row between"><strong id="csvTitle">Εξαγωγή CSV</strong><button id="btnCloseCsv" class="btn sm">✕</button></div>
+    <textarea id="csvArea" readonly></textarea>
+    <div class="row" style="gap:10px">
+      <button id="btnCopyCsv" class="btn primary" style="flex:1">Αντιγραφή CSV</button>
+      <button id="btnDlCsv" class="btn" style="flex:1">Λήψη αρχείου</button>
+    </div>
+  </div>
+</div>
+
+<nav class="tabs"><div>
+  <button class="active" data-tab="live"><svg viewBox="0 0 24 24"><path d="M2 12h4l2.5-7 4 14 3-9 1.5 2H22"/></svg>Ζωντανό</button>
+  <button data-tab="events"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Συσπάσεις<span class="bd" id="tabBadge">0</span></button>
+  <button data-tab="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ιστορικό</button>
+</div></nav>
+
+<script>
+(() => {
+  const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const decoder = new TextDecoder('utf-8');
+  const encoder = new TextEncoder();
+
+  let bleDevice = null, bleServer = null, rxChar = null, txChar = null;
+  let userDisconnect = false, isConnected = false, rxLineBuf = '';
+  let demoTimer = null, demoMs = 0, audioCtx = null;
+
+  let yScaleUV = 1500, viewMode = 'overlay', rmsWinMs = 200;
+  const WINDOW_MS = 5000;
+  let liveBuf = [];
+
+  const det = {
+    mu0: 15, sigma0: 3, h: 3.0, tOn: 24, tOff: 21.3,
+    minDur: 50, minOffMs: 300,
+    calibrated: false, calibrating: false, calibStart: null, calibVals: [],
+    state: 'idle', startMs: 0, confMs: 0,
+    offStartMs: null, dipSumR: 0, dipCnt: 0,
+    maxR: 0, sumR: 0, cnt: 0, nextIdx: 1
+  };
+
+  function resetDetState(resetCounter = false) {
+    det.state = 'idle'; det.offStartMs = null; det.dipSumR = 0; det.dipCnt = 0;
+    if (resetCounter) det.nextIdx = 1;
+  }
+
+  function updateThresholds() {
+    det.tOn  = det.mu0 + det.h * det.sigma0;
+    det.tOff = det.mu0 + 0.7 * det.h * det.sigma0;
+    if (det.calibrated) {
+      $('stMu').textContent = det.mu0.toFixed(1);  $('stSig').textContent = det.sigma0.toFixed(1);
+      $('stOn').textContent = det.tOn.toFixed(1);  $('stOff').textContent = det.tOff.toFixed(1);
+    }
+  }
+
+  let isRecording = false, recStartMs = null, recSamples = [], liveEvents = [];
+  let markerHeld = false, lastTMs = 0, lastDataAt = 0, curRms = 0, curActive = false;
+  let rateCount = 0, rateT0 = performance.now(), measuredHz = 0;
+  let fpsCount = 0, fpsT0 = performance.now(), measuredFps = 0;
+
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AC) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+  }
+  document.addEventListener('touchstart', unlockAudio, { once: true });
+  document.addEventListener('click', unlockAudio, { once: true });
+
+  function triggerFeedback() {
+    if ($('chkFlash').checked) {
+      const f = $('flashOverlay'); f.style.opacity = '1';
+      setTimeout(() => { f.style.opacity = '0'; }, 180);
+    }
+    if ($('chkBeep').checked && audioCtx) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 920;
+        g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.13);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.13);
+      } catch (_) {}
+    }
+  }
+
+  // ---------- IndexedDB ----------
+  const DB_NAME = 'EMGLocalDB_iOS', STORE = 'sessions';
+  function openDB() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  async function saveSessionDB(sess) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(sess);
+      tx.oncomplete = () => { db.close(); res(); };
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function getAllSessionsDB() {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const req = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
+      req.onsuccess = () => { db.close(); res(req.result.sort((a, b) => b.timestamp - a.timestamp)); };
+      req.onerror = () => rej(req.error);
+    });
+  }
+  async function deleteSessionDB(id) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => { db.close(); res(); };
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+
+  // ---------- BLE ----------
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function setConnUI(state, label) {
+    isConnected = (state === 'ok');
+    $('bleDot').className = 'dot ' + (state === 'ok' ? 'ok' : state === 'wait' ? 'wait' : '');
+    $('bleLabel').textContent = label;
+    $('btnConnect').textContent = isConnected ? 'Αποσύνδεση' : 'Σύνδεση BLE';
+    $('btnConnect').className = isConnected ? 'btn danger' : 'btn primary';
+    $('btnConnect').style.flex = '1.4';
+    $('btnStatus').disabled = !(isConnected && rxChar);
+    $('btnCalib').disabled = !(isConnected || demoTimer);
+    $('btnRec').disabled = !(isConnected || demoTimer || isRecording);
+  }
+
+  async function connectGATT(device) {
+    setConnUI('wait', 'Σύνδεση...');
+    rxLineBuf = '';
+    bleServer = await device.gatt.connect();
+    await sleep(150);
+    const service = await bleServer.getPrimaryService(NUS_SERVICE);
+    txChar = await service.getCharacteristic(NUS_TX);
+    rxChar = await service.getCharacteristic(NUS_RX);
+    txChar.removeEventListener('characteristicvaluechanged', onRxData);
+    txChar.addEventListener('characteristicvaluechanged', onRxData);
+    await sleep(150);
+    await txChar.startNotifications();
+    setConnUI('ok', device.name || 'EMG_ESP32');
+  }
+
+  async function connectBLE() {
+    unlockAudio();
+    if (isConnected) {
+      userDisconnect = true;
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+      setConnUI('off', 'Αποσυνδεδεμένο');
+      return;
+    }
+    if (!navigator.bluetooth) {
+      alert('Ο Safari δεν υποστηρίζει Web Bluetooth.\nΆνοιξε αυτή τη σελίδα μέσα από την εφαρμογή Bluefy (δωρεάν στο App Store).');
+      return;
+    }
+    stopDemo();
+    try {
+      userDisconnect = false;
+      setConnUI('wait', 'Σάρωση...');
+      const opts = $('chkAllDev').checked
+        ? { acceptAllDevices: true, optionalServices: [NUS_SERVICE] }
+        : { filters: [{ namePrefix: 'EMG' }], optionalServices: [NUS_SERVICE] };
+      bleDevice = await navigator.bluetooth.requestDevice(opts);
+      if (bleDevice.addEventListener) bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+      await connectGATT(bleDevice);
+    } catch (e) {
+      setConnUI('off', 'Αποσυνδεδεμένο');
+      if (e && e.name !== 'NotFoundError') $('statusLine').textContent = 'BLE: ' + (e.message || e);
+    }
+  }
+
+  function onDisconnected() {
+    rxChar = null; txChar = null; rxLineBuf = '';
+    if (!userDisconnect && bleDevice) {
+      setConnUI('wait', 'Επανασύνδεση...');
+      setTimeout(async () => {
+        if (userDisconnect || !bleDevice) return;
+        try { await connectGATT(bleDevice); }
+        catch (_) { setConnUI('off', 'Αποσυνδεδεμένο'); }
+      }, 1800);
+    } else {
+      setConnUI('off', 'Αποσυνδεδεμένο');
+    }
+  }
+
+  async function sendCmd(cmd) {
+    if (!rxChar) return;
+    try {
+      const data = encoder.encode(cmd);
+      if (rxChar.writeValueWithoutResponse) await rxChar.writeValueWithoutResponse(data);
+      else await rxChar.writeValue(data);
+    } catch (e) { $('statusLine').textContent = 'Εντολή: ' + (e.message || e); }
+  }
+
+  function onRxData(ev) {
+    const dv = ev.target.value;
+    const bytes = dv instanceof ArrayBuffer
+      ? new Uint8Array(dv)
+      : new Uint8Array(dv.buffer, dv.byteOffset || 0, dv.byteLength);
+    rxLineBuf += decoder.decode(bytes, { stream: true });
+    if (!rxLineBuf.includes('\n')) return;
+    const lines = rxLineBuf.split('\n');
+    rxLineBuf = lines.pop();
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith('#')) { $('statusLine').textContent = line; continue; }
+      const p = line.split(',');
+      if (p.length >= 4) {
+        const t = parseInt(p[0], 10), e = parseFloat(p[1]), r1 = parseFloat(p[2]), r2 = parseFloat(p[3]);
+        if (!isNaN(t) && !isNaN(e) && !isNaN(r1) && !isNaN(r2)) ingestSample(t, e, r1, r2);
+      }
+    }
+  }
+
+  // ---------- Demo: 5 s ηρεμία, μετά σύσπαση 2.5 s ανά 7 s ----------
+  function stopDemo() {
+    if (!demoTimer) return;
+    clearInterval(demoTimer); demoTimer = null;
+    $('btnDemo').textContent = 'Demo';
+    if (!isConnected) setConnUI('off', 'Αποσυνδεδεμένο');
+  }
+  function toggleDemo() {
+    unlockAudio();
+    if (demoTimer) { stopDemo(); return; }
+    if (isConnected) connectBLE();
+    demoMs = 0; liveBuf = [];
+    $('btnDemo').textContent = 'Stop Demo';
+    $('bleDot').className = 'dot ok';
+    $('bleLabel').textContent = 'Demo (200 Hz)';
+    $('btnCalib').disabled = false;
+    $('btnRec').disabled = false;
+    demoTimer = setInterval(() => {
+      for (let i = 0; i < 10; i++) {
+        demoMs += 5;
+        const t = demoMs / 1000;
+        const cyc = t < 5 ? -1 : (t - 5) % 7;
+        const active = cyc > 1.5 && cyc < 4.0;
+        const env = active ? 650 * Math.sin(Math.PI * (cyc - 1.5) / 2.5) + 15 : 15;
+        const emg = env * 1.6 * (Math.random() - 0.5) * 2.0;
+        const r100 = Math.max(5, env + (Math.random() - 0.5) * 4);
+        const r200 = Math.max(5, env * 0.92 + (Math.random() - 0.5) * 2.5);
+        ingestSample(demoMs, emg, r100, r200);
+      }
+    }, 50);
+  }
+
+  // ---------- Ανιχνευτής Β3 ----------
+  function ingestSample(tMs, emg, r100, r200) {
+    lastTMs = tMs; rateCount++; lastDataAt = performance.now();
+    const rms = (rmsWinMs === 200) ? r200 : r100;
+    if (isRecording && recStartMs === null) recStartMs = tMs;
+
+    let activeNow = false;
+    if (det.calibrating) {
+      if (det.calibStart === null) det.calibStart = tMs;
+      det.calibVals.push(rms);
+      const el = tMs - det.calibStart;
+      $('calibProgBar').style.width = Math.min(100, (el / 4000) * 100) + '%';
+      if (el >= 4000 && det.calibVals.length >= 10) {
+        const n = det.calibVals.length;
+        const mean = det.calibVals.reduce((a, b) => a + b, 0) / n;
+        const variance = det.calibVals.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1);
+        det.mu0 = mean; det.sigma0 = Math.max(Math.sqrt(variance), 0.1);
+        det.calibrating = false; det.calibrated = true;
+        $('calibProgWrap').style.display = 'none';
+        $('calibTxt').style.color = 'var(--green)';
+        $('calibTxt').textContent = '✓ Η βαθμονόμηση ολοκληρώθηκε';
+        updateThresholds();
+      }
+    } else {
+      if (det.state === 'idle') {
+        if (rms > det.tOn) {
+          det.state = 'pending'; det.startMs = tMs;
+          det.maxR = rms; det.sumR = rms; det.cnt = 1;
+          det.offStartMs = null; det.dipSumR = 0; det.dipCnt = 0;
+        }
+      } else if (det.state === 'pending') {
+        if (rms <= det.tOn) {
+          resetDetState(false);
+        } else {
+          det.maxR = Math.max(det.maxR, rms); det.sumR += rms; det.cnt++;
+          if (tMs - det.startMs >= det.minDur) {
+            det.state = 'active'; det.confMs = tMs; activeNow = true;
+            triggerFeedback();
+          }
+        }
+      } else if (det.state === 'active') {
+        if (rms < det.tOff) {
+          if (det.minOffMs <= 0) {
+            closeEvent(tMs);
+          } else {
+            if (det.offStartMs === null) { det.offStartMs = tMs; det.dipSumR = 0; det.dipCnt = 0; }
+            det.dipSumR += rms; det.dipCnt++;
+            if (tMs - det.offStartMs >= det.minOffMs) closeEvent(det.offStartMs);
+            else activeNow = true;
+          }
+        } else {
+          if (det.offStartMs !== null) {
+            det.sumR += det.dipSumR; det.cnt += det.dipCnt;
+            det.offStartMs = null; det.dipSumR = 0; det.dipCnt = 0;
+          }
+          det.maxR = Math.max(det.maxR, rms); det.sumR += rms; det.cnt++;
+          activeNow = true;
+        }
+      }
+    }
+
+    const pt = { tMs, emg, r100, r200, det: activeNow ? 1 : 0, mk: markerHeld ? 1 : 0 };
+    liveBuf.push(pt);
+    if (isRecording) recSamples.push(pt);
+
+    const cut = tMs - (WINDOW_MS + 500);
+    if (liveBuf.length > 1300) {
+      let i = 0; while (i < liveBuf.length && liveBuf[i].tMs < cut) i++;
+      if (i > 0) liveBuf.splice(0, i);
+    }
+
+    curRms = rms; curActive = activeNow;
+    if (isRecording && recStartMs !== null) {
+      $('btnRec').textContent = `■ Διακοπή · ${((tMs - recStartMs) / 1000).toFixed(1)} s`;
+    }
+  }
+
+  function closeEvent(endMs) {
+    const dur = Math.max(det.minDur, endMs - det.startMs);
+    const relS = recStartMs !== null ? Math.max(0, (det.startMs - recStartMs) / 1000) : det.startMs / 1000;
+    liveEvents.push({
+      index: det.nextIdx++, startMs: det.startMs, endMs, startRelSec: relS,
+      durationMs: dur, maxRmsUV: det.maxR, meanRmsUV: det.sumR / Math.max(1, det.cnt),
+      confirmLatencyMs: Math.max(0, det.confMs - det.startMs)
+    });
+    resetDetState(false);
+    renderEvents();
+  }
+
+  function renderEvents() {
+    const n = liveEvents.length;
+    $('cntTxt').textContent = n; $('sumN').textContent = n;
+    $('tabBadge').textContent = n; $('tabBadge').style.display = n ? 'block' : 'none';
+    const avg = f => n ? liveEvents.reduce((a, c) => a + f(c), 0) / n : null;
+    $('sumDur').textContent = n ? (avg(c => c.durationMs) / 1000).toFixed(2) : '–';
+    $('sumPk').textContent  = n ? avg(c => c.maxRmsUV).toFixed(0) : '–';
+    $('sumLat').textContent = n ? avg(c => c.confirmLatencyMs).toFixed(0) : '–';
+    if (!n) {
+      $('eventsList').innerHTML = '<div class="empty">Δεν έχουν ανιχνευθεί συσπάσεις ακόμα.<br>Βαθμονόμησε σε ηρεμία και σφίξε τον μυ.</div>';
+      return;
+    }
+    const mx = Math.max(...liveEvents.map(c => c.maxRmsUV));
+    $('eventsList').innerHTML = [...liveEvents].reverse().map(c => `
+      <div class="ev"><div class="n">${c.index}</div><div>
+        <div class="row between"><strong>Σύσπαση #${c.index}</strong><span class="mono muted" style="font-size:12px">έναρξη ${c.startRelSec.toFixed(2)} s</span></div>
+        <div class="chips" style="margin:6px 0 0">
+          <span class="chip">διάρκεια <b>${(c.durationMs / 1000).toFixed(2)} s</b></span>
+          <span class="chip">max <b>${c.maxRmsUV.toFixed(0)} µV</b></span>
+          <span class="chip">mean <b>${c.meanRmsUV.toFixed(0)} µV</b></span>
+        </div>
+        <div class="bar"><b style="width:${(100 * c.maxRmsUV / mx).toFixed(0)}%"></b></div>
+      </div></div>`).join('');
+  }
+
+  // ---------- Live canvas ----------
+  const canvas = $('liveCanvas'), ctx = canvas.getContext('2d');
+  let cW = 0, cH = 0;
+
+  function drawPlotBox(rect, drawEmg, drawRms, bipolar, label) {
+    const yMin = bipolar ? -yScaleUV : 0, yMax = yScaleUV;
+    const yFor = v => rect.y + rect.h - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * rect.h;
+
+    ctx.font = '10px ui-monospace,Menlo,monospace';
+    const grids = bipolar ? [yMax, yMax / 2, 0, -yMax / 2, -yMax] : [yMax, yMax / 2, 0];
+    for (const g of grids) {
+      const y = yFor(g);
+      ctx.strokeStyle = g === 0 ? 'rgba(148,163,184,.35)' : 'rgba(148,163,184,.10)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rect.x, y); ctx.lineTo(rect.x + rect.w, y); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+      ctx.fillText(String(Math.round(g)), rect.x - 6, y + 3);
+    }
+    ctx.textAlign = 'center';
+    for (let s = 0; s <= 5; s++) {
+      const x = rect.x + (rect.w * s) / 5;
+      ctx.strokeStyle = 'rgba(148,163,184,.07)';
+      ctx.beginPath(); ctx.moveTo(x, rect.y); ctx.lineTo(x, rect.y + rect.h); ctx.stroke();
+      ctx.fillStyle = '#4b5b75';
+      ctx.fillText(s === 5 ? 'τώρα' : `−${5 - s}s`, Math.min(Math.max(x, rect.x + 14), rect.x + rect.w - 14), rect.y + rect.h + 13);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#7d8ca6'; ctx.font = '600 10px -apple-system,system-ui,sans-serif';
+    ctx.fillText(label, rect.x + 8, rect.y + 13);
+
+    if (drawRms && det.calibrated) {
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
+      for (const [val, col] of [[det.tOn, '#34d399'], [det.tOff, '#fbbf24']]) {
+        const y = yFor(val);
+        ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(rect.x, y); ctx.lineTo(rect.x + rect.w, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (!liveBuf.length) return;
+    const tEnd = liveBuf[liveBuf.length - 1].tMs, tStart = tEnd - WINDOW_MS;
+    const xFor = t => rect.x + ((t - tStart) / WINDOW_MS) * rect.w;
+
+    let detX0 = null, mkX0 = null;
+    const band = (x0, x1) => {
+      const g = ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h);
+      g.addColorStop(0, 'rgba(52,211,153,.26)'); g.addColorStop(1, 'rgba(52,211,153,.06)');
+      ctx.fillStyle = g; ctx.fillRect(x0, rect.y, Math.max(1.5, x1 - x0), rect.h);
+      ctx.fillStyle = 'rgba(52,211,153,.7)'; ctx.fillRect(x0, rect.y, 1.5, rect.h);
+    };
+    for (const s of liveBuf) {
+      if (s.tMs < tStart) continue;
+      const x = xFor(s.tMs);
+      if (s.det) { if (detX0 === null) detX0 = x; }
+      else if (detX0 !== null) { band(detX0, x); detX0 = null; }
+      if (s.mk) { if (mkX0 === null) mkX0 = x; }
+      else if (mkX0 !== null) { ctx.fillStyle = '#a78bfa'; ctx.fillRect(mkX0, rect.y + rect.h - 6, Math.max(2, x - mkX0), 6); mkX0 = null; }
+    }
+    if (detX0 !== null) band(detX0, rect.x + rect.w);
+    if (mkX0 !== null) { ctx.fillStyle = '#a78bfa'; ctx.fillRect(mkX0, rect.y + rect.h - 6, rect.x + rect.w - mkX0, 6); }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+    if (drawEmg) {
+      ctx.strokeStyle = 'rgba(251,113,133,.9)'; ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.beginPath();
+      let st = false;
+      for (const s of liveBuf) {
+        if (s.tMs < tStart) continue;
+        const x = xFor(s.tMs), y = yFor(s.emg);
+        if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    if (drawRms) {
+      const pts = [];
+      for (const s of liveBuf) if (s.tMs >= tStart) pts.push([xFor(s.tMs), yFor(rmsWinMs === 200 ? s.r200 : s.r100)]);
+      if (pts.length > 1) {
+        const base = yFor(0);
+        const g = ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h);
+        g.addColorStop(0, 'rgba(34,211,238,.32)'); g.addColorStop(1, 'rgba(34,211,238,0)');
+        ctx.beginPath(); ctx.moveTo(pts[0][0], base);
+        for (const p of pts) ctx.lineTo(p[0], p[1]);
+        ctx.lineTo(pts[pts.length - 1][0], base); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(34,211,238,.6)'; ctx.shadowBlur = 8;
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+    ctx.restore();
+  }
+
+  function updateMetrics() {
+    $('rmsVal').textContent = curRms.toFixed(1);
+    const gMax = Math.max(det.tOn * 2.2, 120);
+    $('gaugeBar').style.width = Math.min(100, 100 * curRms / gMax) + '%';
+    const u = $('gaugeOn');
+    if (det.calibrated) { u.style.display = 'block'; u.style.left = Math.min(100, 100 * det.tOn / gMax) + '%'; } else u.style.display = 'none';
+    $('stateTxt').textContent = curActive ? 'ΣΥΣΠΑΣΗ' : 'ΗΡΕΜΙΑ';
+    $('stateBadge').className = 'state' + (curActive ? ' on' : '');
+    $('chartCard').classList.toggle('hot', curActive);
+    $('noData').style.display = (performance.now() - lastDataAt < 1500) ? 'none' : 'block';
+    if (performance.now() - lastDataAt >= 1500) { curRms = 0; curActive = false; }
+  }
+
+  function renderLoop(now) {
+    requestAnimationFrame(renderLoop);
+    fpsCount++;
+    if (now - fpsT0 >= 1000) {
+      measuredFps = Math.round(fpsCount * 1000 / (now - fpsT0));
+      measuredHz  = Math.round(rateCount * 1000 / (now - rateT0));
+      fpsCount = 0; fpsT0 = now; rateCount = 0; rateT0 = now;
+      $('rateInfo').textContent = `${measuredHz} Hz · ${measuredFps} fps`;
+    }
+    updateMetrics();
+    const r = canvas.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (Math.round(r.width * dpr) !== cW || Math.round(r.height * dpr) !== cH) {
+      cW = Math.round(r.width * dpr); cH = Math.round(r.height * dpr);
+      canvas.width = cW; canvas.height = cH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    const L = 40, W = r.width - L - 10;
+    if (viewMode === 'overlay') {
+      drawPlotBox({ x: L, y: 8, w: W, h: r.height - 34 }, true, true, true, 'ΗΜΓ + RMS · µV (είσοδος ηλεκτροδίων)');
+    } else {
+      const topH = (r.height - 52) * 0.55;
+      drawPlotBox({ x: L, y: 6, w: W, h: topH }, true, false, true, 'ΗΜΓ · µV');
+      drawPlotBox({ x: L, y: topH + 28, w: W, h: r.height - topH - 52 }, false, true, false, 'RMS · µV');
+    }
+  }
+  requestAnimationFrame(renderLoop);
+
+  // ---------- CSV ----------
+  let lastCsvText = '', lastCsvName = 'emg.csv';
+  function buildCSV(s) {
+    const minOff = (s.minOffMs !== undefined) ? s.minOffMs : 0;
+    const lines = [
+      `# Date,${s.dateISO}`, `# SubjectCode,${s.subjectCode}`, `# Muscle,${s.muscle}`,
+      `# Side,${s.side}`, `# Protocol,${(s.protocol || '').replace(/,/g, ';')}`,
+      `# Duration_s,${s.durationSec.toFixed(2)}`, `# ActiveRMSWindow_ms,${s.rmsWinMs}`,
+      `# Calibration,mu0=${s.mu0.toFixed(3)},sigma0=${s.sigma0.toFixed(3)},h=${s.h.toFixed(2)},Ton=${s.tOn.toFixed(3)},Toff=${s.tOff.toFixed(3)},minDur_ms=${s.minDur},minOff_ms=${minOff}`,
+      `# Summary,contractions=${s.contractions.length},meanDur_ms=${s.meanDurMs.toFixed(1)}`
+    ];
+    for (const c of s.contractions) {
+      lines.push(`# Event,${c.index},start_ms=${c.startMs},end_ms=${c.endMs},start_s=${c.startRelSec.toFixed(3)},dur_ms=${c.durationMs},maxRMS_uV=${c.maxRmsUV.toFixed(2)},meanRMS_uV=${c.meanRmsUV.toFixed(2)},lat_ms=${c.confirmLatencyMs}`);
+    }
+    lines.push('t_ms,t_rel_s,emg_uV,rms100_uV,rms200_uV,detected,marker');
+    const t0 = s.samples.length ? s.samples[0].tMs : 0;
+    for (const pt of s.samples) {
+      lines.push(`${pt.tMs},${((pt.tMs - t0) / 1000).toFixed(3)},${pt.emg.toFixed(2)},${pt.r100.toFixed(2)},${pt.r200.toFixed(2)},${pt.det},${pt.mk}`);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  async function shareOrShowCSV(sess) {
+    const safe = (sess.subjectCode || 'S00').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const stamp = sess.dateISO.replace(/[-:]/g, '').slice(0, 15);
+    lastCsvName = `EMG_${safe}_${stamp}.csv`;
+    lastCsvText = buildCSV(sess);
+    try {
+      const file = new File([lastCsvText], lastCsvName, { type: 'text/csv' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: lastCsvName, files: [file] });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    $('csvTitle').textContent = lastCsvName;
+    $('csvArea').value = lastCsvText;
+    $('csvModal').style.display = 'flex';
+  }
+  $('btnCloseCsv').onclick = () => { $('csvModal').style.display = 'none'; };
+  $('btnCopyCsv').onclick = async () => {
+    try { await navigator.clipboard.writeText(lastCsvText); }
+    catch (_) { $('csvArea').select(); document.execCommand('copy'); }
+    $('btnCopyCsv').textContent = 'Αντιγράφηκε ✓';
+    setTimeout(() => { $('btnCopyCsv').textContent = 'Αντιγραφή CSV'; }, 1500);
+  };
+  $('btnDlCsv').onclick = () => {
+    const blob = new Blob([lastCsvText], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = lastCsvName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  // ---------- Αξιολόγηση ανίχνευσης (Γ2) με βάση το Marker ----------
+  function evaluateSession(s) {
+    const arr = s.samples;
+    const marks = [];
+    let a = null;
+    for (const p of arr) {
+      if (p.mk && a === null) a = p.tMs;
+      if (!p.mk && a !== null) { marks.push({ a, b: p.tMs }); a = null; }
+    }
+    if (a !== null && arr.length) marks.push({ a, b: arr[arr.length - 1].tMs });
+    const good = marks.filter(m => m.b - m.a >= 100);   // αγνοεί τυχαία πατήματα < 100 ms
+    if (!good.length) return null;
+    const dets = s.contractions.map(c => ({ a: c.startMs, b: c.endMs, used: false }));
+    let tp = 0; const onE = [], offE = [];
+    for (const m of good) {
+      let best = null, bo = 0;
+      for (const d of dets) {
+        if (d.used) continue;
+        const ov = Math.min(m.b, d.b) - Math.max(m.a, d.a);
+        if (ov > bo) { bo = ov; best = d; }
+      }
+      if (best) { best.used = true; tp++; onE.push(best.a - m.a); offE.push(best.b - m.b); }
+    }
+    const fn = good.length - tp, fp = dets.filter(d => !d.used).length;
+    const sens = tp / (tp + fn), ppv = (tp + fp) ? tp / (tp + fp) : 0;
+    const f1 = (sens + ppv) ? 2 * sens * ppv / (sens + ppv) : 0;
+    const ms = v => { const m = v.reduce((x, y) => x + y, 0) / v.length; const sd = Math.sqrt(v.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, v.length - 1)); return [m, v.length > 1 ? sd : 0]; };
+    return { ref: good.length, tp, fp, fn, sens, ppv, f1, on: onE.length ? ms(onE) : null, off: offE.length ? ms(offE) : null };
+  }
+
+  function drawOverview(cv, sess) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cv.clientWidth || 300, h = cv.clientHeight || 96;
+    cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#060a14'; c.fillRect(0, 0, w, h);
+    const arr = sess.samples; if (arr.length < 2) return;
+    let maxA = 300; for (const p of arr) if (Math.abs(p.emg) > maxA) maxA = Math.abs(p.emg);
+    const step = Math.max(1, Math.floor(arr.length / (w * 1.5)));
+    const X = i => (i / (arr.length - 1)) * w;
+    const yF = v => h / 2 - (v / maxA) * (h / 2 - 4);
+    for (let i = 0; i < arr.length; i += step) {
+      if (arr[i].det) { c.fillStyle = 'rgba(52,211,153,.2)'; c.fillRect(X(i), 0, step * w / arr.length + 1, h); }
+      if (arr[i].mk)  { c.fillStyle = '#a78bfa'; c.fillRect(X(i), h - 5, step * w / arr.length + 1, 5); }
+    }
+    c.strokeStyle = 'rgba(251,113,133,.85)'; c.lineWidth = 1; c.beginPath();
+    for (let i = 0; i < arr.length; i += step) { const x = X(i), y = yF(arr[i].emg); i === 0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+    c.stroke();
+    c.strokeStyle = '#22d3ee'; c.lineWidth = 1.6; c.beginPath();
+    for (let i = 0; i < arr.length; i += step) {
+      const v = sess.rmsWinMs === 200 ? arr[i].r200 : arr[i].r100;
+      const x = X(i), y = h - 4 - (v / maxA) * (h - 8);
+      i === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+
+  async function renderHistory() {
+    let list = [];
+    try { list = await getAllSessionsDB(); } catch (e) {
+      $('historyList').innerHTML = '<div class="empty">Η τοπική αποθήκευση δεν είναι διαθέσιμη σε αυτόν τον browser.</div>'; return;
+    }
+    if (!list.length) { $('historyList').innerHTML = '<div class="empty">Δεν υπάρχουν αποθηκευμένες συνεδρίες.<br>Ξεκίνα μια καταγραφή από το «Ζωντανό».</div>'; return; }
+    $('historyList').innerHTML = '';
+    for (const s of list) {
+      const minOff = (s.minOffMs !== undefined) ? s.minOffMs : 0;
+      const ev = evaluateSession(s);
+      const div = document.createElement('div'); div.className = 'sess';
+      div.innerHTML = `
+        <div class="row between wrapx" style="gap:6px"><h3>${esc(s.subjectCode)} · ${esc(s.muscle)} <span class="muted" style="font-weight:600">(${esc(s.side)})</span></h3>
+          <span class="muted mono" style="font-size:12px">${new Date(s.timestamp).toLocaleString('el-GR')}</span></div>
+        <div class="chips">
+          <span class="chip">διάρκεια <b>${s.durationSec.toFixed(1)} s</b></span>
+          <span class="chip">συσπάσεις <b>${s.contractions.length}</b></span>
+          <span class="chip">μέση διάρκεια <b>${(s.meanDurMs / 1000).toFixed(2)} s</b></span>
+          <span class="chip">RMS <b>${s.rmsWinMs} ms</b></span>
+          ${ev ? `<span class="chip" style="background:rgba(167,139,250,.18)">F1 <b style="color:var(--violet)">${(ev.f1 * 100).toFixed(0)}%</b></span>` : ''}
+        </div>
+        <canvas class="ov"></canvas>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <button class="btn primary btn-csv" style="flex:1.2;white-space:nowrap">Εξαγωγή CSV</button>
+          <button class="btn btn-view" style="flex:1">Λεπτομέρειες</button>
+          <button class="btn danger btn-del" style="padding:10px 13px">✕</button>
+        </div>
+        <div class="detail">
+          <div class="stats4" style="grid-template-columns:repeat(3,1fr)">
+            <div class="stat"><div class="k">μ₀ / σ₀</div><div class="v mono sm">${s.mu0.toFixed(1)}/${s.sigma0.toFixed(1)}</div></div>
+            <div class="stat"><div class="k">h</div><div class="v mono" style="font-size:14px">${s.h}</div></div>
+            <div class="stat"><div class="k">Ton / Toff</div><div class="v mono sm">${s.tOn.toFixed(0)}/${s.tOff.toFixed(0)}</div></div>
+          </div>
+          <div class="note">ελάχ. διάρκεια ${s.minDur} ms · hold-off ${minOff} ms · ${s.samples.length} δείγματα · ${esc(s.protocol || '-')}</div>
+          ${ev ? `<div class="evalbox"><h4>Αξιολόγηση ανίχνευσης (αναφορά: Marker)</h4>
+            <div class="evgrid">
+              <div class="stat"><div class="k">ΕΥΑΙΣΘΗΣΙΑ</div><div class="v mono">${(ev.sens * 100).toFixed(1)}%</div></div>
+              <div class="stat"><div class="k">PPV</div><div class="v mono">${(ev.ppv * 100).toFixed(1)}%</div></div>
+              <div class="stat"><div class="k">F1</div><div class="v mono">${(ev.f1 * 100).toFixed(1)}%</div></div>
+              <div class="stat"><div class="k">TP / FP / FN</div><div class="v mono sm">${ev.tp}/${ev.fp}/${ev.fn}</div></div>
+              <div class="stat"><div class="k">ΣΦΑΛΜΑ ΕΝΑΡΞΗΣ (ms)</div><div class="v mono sm">${ev.on ? ev.on[0].toFixed(0) + '±' + ev.on[1].toFixed(0) : '–'}</div></div>
+              <div class="stat"><div class="k">ΣΦΑΛΜΑ ΛΗΞΗΣ (ms)</div><div class="v mono sm">${ev.off ? ev.off[0].toFixed(0) + '±' + ev.off[1].toFixed(0) : '–'}</div></div>
+            </div>
+            <div class="note">Κανόνας αντιστοίχισης: ένα συμβάν που ανιχνεύθηκε αντιστοιχεί σε διάστημα Marker όταν τα δύο διαστήματα επικαλύπτονται, με αντιστοίχιση 1-προς-1 (κατά μέγιστη επικάλυψη). Διαστήματα Marker &lt; 100 ms αγνοούνται. Σφάλμα = ανίχνευση − Marker (θετικό: αργοπορία). Αριθμός διαστημάτων αναφοράς: ${ev.ref}.</div>
+          </div>` : `<div class="note">Δεν υπάρχουν διαστήματα Marker σε αυτή τη συνεδρία, άρα δεν υπολογίζονται ευαισθησία, PPV και F1.</div>`}
+        </div>`;
+      div.querySelector('.btn-csv').onclick = () => shareOrShowCSV(s);
+      div.querySelector('.btn-view').onclick = () => {
+        const d = div.querySelector('.detail');
+        d.style.display = d.style.display === 'block' ? 'none' : 'block';
+      };
+      div.querySelector('.btn-del').onclick = async () => {
+        if (!confirm('Διαγραφή της συνεδρίας;')) return;
+        await deleteSessionDB(s.id); renderHistory();
+      };
+      $('historyList').appendChild(div);
+      drawOverview(div.querySelector('canvas.ov'), s);
+    }
+  }
+
+  // ---------- UI ----------
+  $('btnConnect').onclick = connectBLE;
+  $('btnDemo').onclick = toggleDemo;
+  $('btnStatus').onclick = () => sendCmd('s');
+  $('btnResetCnt').onclick = $('btnClearEv').onclick = () => { liveEvents = []; resetDetState(true); renderEvents(); };
+
+  $('btnCalib').onclick = () => {
+    det.calibrating = true; det.calibStart = null; det.calibVals = [];
+    resetDetState(false);
+    $('calibProgWrap').style.display = 'block'; $('calibProgBar').style.width = '0%';
+    $('calibTxt').style.color = 'var(--cyan)';
+    $('calibTxt').textContent = 'Χαλάρωσε εντελώς τον μυ για 4 s...';
+  };
+  $('hSlider').oninput = e => { det.h = parseFloat(e.target.value); $('hVal').textContent = det.h.toFixed(1); updateThresholds(); };
+  $('minDurIn').onchange = e => {
+    const v = parseInt(e.target.value, 10);
+    det.minDur = isNaN(v) ? 50 : Math.max(20, Math.min(300, v)); e.target.value = det.minDur;
+  };
+  $('minOffIn').onchange = e => {
+    const v = parseInt(e.target.value, 10);
+    det.minOffMs = isNaN(v) ? 300 : Math.max(0, Math.min(1000, v)); e.target.value = det.minOffMs;
+  };
+  const segHandler = (id, fn) => { $(id).onclick = e => {
+    const b = e.target.closest('button'); if (!b || !b.dataset.v) return;
+    fn(b.dataset.v); [...$(id).children].forEach(x => x.classList.toggle('active', x === b));
+  }; };
+  segHandler('scaleSeg', v => { yScaleUV = parseFloat(v); });
+  segHandler('viewSeg', v => { viewMode = v; });
+  segHandler('winSeg', v => { rmsWinMs = parseInt(v, 10); resetDetState(false); });
+
+  $('btnRec').onclick = async () => {
+    if (!isRecording) {
+      recSamples = []; liveEvents = []; resetDetState(true); recStartMs = null;
+      isRecording = true; renderEvents();
+      $('btnRec').className = 'btn danger'; $('btnRec').style.cssText = 'flex:1.4;padding:15px;font-size:15px';
+      $('btnRec').textContent = '■ Διακοπή · 0.0 s';
+    } else {
+      isRecording = false;
+      if (det.state === 'active') closeEvent(det.offStartMs !== null ? det.offStartMs : lastTMs);
+      $('btnRec').className = 'btn primary'; $('btnRec').textContent = '● Έναρξη καταγραφής';
+      if (recSamples.length > 1) {
+        const durSec = Math.max(0, (recSamples[recSamples.length - 1].tMs - recSamples[0].tMs) / 1000);
+        const meanDurMs = liveEvents.length ? liveEvents.reduce((a, c) => a + c.durationMs, 0) / liveEvents.length : 0;
+        const sess = {
+          id: 'sess_' + Date.now(), timestamp: Date.now(), dateISO: new Date().toISOString(),
+          subjectCode: ($('inSubject').value || 'S01').trim(), muscle: $('inMuscle').value,
+          side: $('inSide').value, protocol: $('inProto').value.trim(), durationSec: durSec,
+          rmsWinMs, mu0: det.mu0, sigma0: det.sigma0, h: det.h, tOn: det.tOn, tOff: det.tOff,
+          minDur: det.minDur, minOffMs: det.minOffMs, meanDurMs,
+          contractions: [...liveEvents], samples: recSamples
+        };
+        try { await saveSessionDB(sess); }
+        catch (e) { alert('Η συνεδρία δεν αποθηκεύτηκε. Γίνεται εξαγωγή CSV.'); shareOrShowCSV(sess); }
+        recSamples = [];
+        renderHistory();
+      }
+    }
+  };
+
+  const mkBtn = $('btnMarker');
+  const setMk = v => { markerHeld = v; mkBtn.classList.toggle('held', v); mkBtn.textContent = v ? 'MARKER ON' : 'Κράτα: Marker'; };
+  mkBtn.addEventListener('touchstart', e => { e.preventDefault(); setMk(true); }, { passive: false });
+  mkBtn.addEventListener('touchend', e => { e.preventDefault(); setMk(false); }, { passive: false });
+  mkBtn.addEventListener('touchcancel', () => setMk(false));
+  mkBtn.addEventListener('mousedown', () => setMk(true));
+  mkBtn.addEventListener('mouseup', () => setMk(false));
+  mkBtn.addEventListener('mouseleave', () => setMk(false));
+
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
+      if (b.dataset.tab === 'history') renderHistory();
+      window.scrollTo(0, 0);
+    };
+  });
+  renderEvents();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
