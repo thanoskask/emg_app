@@ -59,13 +59,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.38}
 .btn.primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent}
 .btn.danger{background:linear-gradient(135deg,#ef4444,#be123c);border-color:transparent}
-.btn.ghost{background:transparent}.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.ghost{background:transparent}.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px;min-height:38px}
 .btn.violet{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .btn.violet.held{box-shadow:0 0 0 3px rgba(167,139,250,.4),0 0 24px rgba(167,139,250,.7)}
-.btn.rec{flex:1.5;padding:15px 10px;font-size:15px;white-space:nowrap}
+.btn.rec{width:100%;flex:none;padding:16px 10px;font-size:16px;white-space:nowrap}
+.btn.bigmk{width:100%;height:68px;font-size:16px;white-space:nowrap}
 .btn.violet{font-size:14px}
 .seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-.seg button{flex:1;background:none;border:none;color:var(--muted);padding:6px 9px;font-size:12px;font-weight:650;border-radius:8px;white-space:nowrap}
+.seg button{flex:1;background:none;border:none;color:var(--muted);padding:10px 6px;min-height:40px;font-size:12px;font-weight:650;border-radius:8px;white-space:nowrap}
 .seg button.active{background:rgba(255,255,255,.13);color:#fff}
 input,select{background:rgba(0,0,0,.3);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:16px;width:100%;outline:none}
 input:focus,select:focus{border-color:var(--cyan)}
@@ -78,15 +79,15 @@ input[type=checkbox]:checked{background:var(--cyan);border-color:var(--cyan)}
 input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #04212a;border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-1px,-1px)}
 
 /* metrics */
-.metrics{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
 .tile .k{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.tile .v{font-size:30px;font-weight:760;letter-spacing:-.03em;line-height:1.05;margin-top:6px}
+.tile .v{font-size:clamp(24px,8vw,32px);font-weight:760;letter-spacing:-.03em;line-height:1.05;margin-top:6px}
 .tile .v small{font-size:12px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
 .gauge{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;position:relative}
 .gauge>b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width .08s linear}
 .gauge>u{position:absolute;top:-3px;width:2px;height:11px;background:var(--green);border-radius:1px;display:none}
-.state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:760;margin-top:10px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
+.state{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:760;padding:7px 12px;white-space:nowrap;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
 .state.on{background:rgba(52,211,153,.18);color:var(--green)}
 .state i{width:7px;height:7px;border-radius:50%;background:currentColor}
 
@@ -179,10 +180,52 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
 .chip.demo{background:rgba(251,191,36,.18);color:var(--amber)}
 .calibtxt.warn{color:var(--amber)}
 body.present .steps,body.present #statusLine{display:none}
-body.present .tile .v{font-size:42px}
+body.present .tile .v{font-size:clamp(28px,9vw,44px)}
 body.present .tile .k{font-size:12px}
 body.present #liveCanvas{height:clamp(280px,54vh,600px)}
 body.present .legend{font-size:13px}
+
+html,body{overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+.col{display:flex;flex-direction:column}
+.steps .t{overflow:hidden;text-overflow:ellipsis}
+.evgrid .stat .k{white-space:normal;line-height:1.25}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.legend{row-gap:6px}
+
+/* ---- Dock καταγραφής: Marker και Διακοπή πάντα προσβάσιμα ---- */
+#recDock{position:fixed;left:12px;right:12px;margin:0 auto;max-width:440px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:31;display:none;align-items:center;gap:8px;
+  padding:8px;border-radius:20px;background:rgba(14,22,40,.97);border:1px solid rgba(248,113,113,.55);box-shadow:0 12px 34px rgba(0,0,0,.55)}
+body.rec-on #recDock{display:flex}
+body.rec-on{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
+body.rec-on #btnMarker,body.rec-on #recHint{display:none}
+body.rec-on #toast{bottom:calc(170px + env(safe-area-inset-bottom))}
+#recDock .info{flex:none;min-width:64px;padding:0 6px;line-height:1.2}
+#recDock .info b{display:flex;align-items:center;gap:6px;font-size:15px}
+#recDock .info b i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+#recDock .info small{font-size:11px;color:var(--muted)}
+@keyframes blink{50%{opacity:.25}}
+#recDock .btn{height:52px;padding:0 10px;white-space:nowrap}
+#recDock #dockMarker{flex:1;font-size:15px}
+#recDock #dockStop{flex:none;width:56px;font-size:18px}
+
+/* ---- στενές οθόνες ---- */
+@media (max-width:420px){
+  .evgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand h1{font-size:16px}
+}
+@media (max-width:359px){
+  .stats3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats3 .stat:last-child{grid-column:span 2}
+  .steps .stp:not(.cur) .t{display:none}
+  .steps{gap:6px}
+  .logo{display:none}
+  .pill{max-width:150px}
+  .sess .row .btn{font-size:13px;padding-left:8px;padding-right:8px}
+  #recDock .info{min-width:54px}
+}
 </style>
 </head>
 <body>
@@ -204,9 +247,9 @@ body.present .legend{font-size:13px}
 <div id="tab-live" class="page active">
  <div class="colL">
   <div class="steps">
-    <div class="stp cur" id="stp1"><b>1</b>Σύνδεση</div><i></i>
-    <div class="stp" id="stp2"><b>2</b>Βαθμονόμηση</div><i></i>
-    <div class="stp" id="stp3"><b>3</b>Καταγραφή</div>
+    <div class="stp cur" id="stp1"><b>1</b><span class="t">Σύνδεση</span></div><i></i>
+    <div class="stp" id="stp2"><b>2</b><span class="t">Βαθμονόμηση</span></div><i></i>
+    <div class="stp" id="stp3"><b>3</b><span class="t">Καταγραφή</span></div>
   </div>
   <div id="statusLine" class="mono dim"></div>
 
@@ -220,19 +263,17 @@ body.present .legend{font-size:13px}
     <div class="tile"><div class="k">RMS</div>
       <div class="v mono"><span id="rmsVal">0.0</span><small>µV</small></div>
       <div class="gauge"><b id="gaugeBar"></b><u id="gaugeOn"></u></div></div>
-    <div class="tile"><div class="k">Κατάσταση</div>
-      <span id="stateBadge" class="state"><i></i><span id="stateTxt">ΗΡΕΜΙΑ</span></span></div>
     <div class="tile"><div class="k">Συσπάσεις</div>
-      <div class="row between"><div class="v mono" id="cntTxt">0</div><button id="btnResetCnt" class="btn sm ghost" aria-label="Μηδενισμός">↺</button></div></div>
+      <div class="row between"><div class="v mono" id="cntTxt">0</div><button id="btnResetCnt" class="btn sm ghost" aria-label="Μηδενισμός μετρητή">↺</button></div></div>
   </div>
 
   <div class="card chartcard" id="chartCard">
-    <div class="row between"><span class="ct">Σήμα · 5 s</span>
-      <div class="seg" id="scaleSeg">
-        <button data-v="500">±500</button><button data-v="1000">±1000</button><button data-v="1500" class="active">±1500</button><button data-v="2000">±2000</button>
-      </div></div>
+    <div class="row between"><span id="stateBadge" class="state"><i></i><span id="stateTxt">ΗΡΕΜΙΑ</span></span><span class="muted" style="font-size:12px">Σήμα · 5 s</span></div>
     <canvas id="liveCanvas"></canvas>
     <div class="nodata" id="noData">Δεν λαμβάνονται δεδομένα</div>
+    <div class="seg" id="scaleSeg" style="margin-bottom:10px">
+      <button data-v="500">±500</button><button data-v="1000">±1000</button><button data-v="1500" class="active">±1500</button><button data-v="2000">±2000</button>
+    </div>
     <div class="legend">
       <span><i style="background:var(--emg)"></i>ΗΜΓ</span>
       <span><i style="background:var(--cyan)"></i>RMS</span>
@@ -265,9 +306,9 @@ body.present .legend{font-size:13px}
     <div class="ct">Καταγραφή</div>
     <div class="sumline"><div><span id="sessMain">S01 · Δικέφαλος βραχιόνιος</span><small id="sessSub">Δεξιά · 10x3s Ισομετρικές</small></div>
       <button id="btnEditSess" class="btn sm">Αλλαγή</button></div>
-    <div class="row" style="gap:10px">
+    <div class="col" style="gap:10px">
       <button id="btnRec" class="btn primary rec" disabled>● Έναρξη καταγραφής</button>
-      <button id="btnMarker" class="btn violet rec" style="flex:1">Κράτα: Marker</button>
+      <button id="btnMarker" class="btn violet bigmk" data-label="Κράτα πατημένο: Marker">Κράτα πατημένο: Marker</button>
     </div>
     <div class="hint" id="recHint"></div>
   </div>
@@ -334,12 +375,18 @@ body.present .legend{font-size:13px}
   <div class="grab"></div>
   <div class="row between"><h2>Στοιχεία συνεδρίας</h2><button class="btn sm primary" data-close>Τέλος</button></div>
   <div class="grid2" style="margin-top:14px">
-    <div class="field"><label>Κωδικός (όχι όνομα)</label><input id="inSubject" type="text" value="S01" autocapitalize="characters"></div>
+    <div class="field"><label>Κωδικός (όχι όνομα)</label><input id="inSubject" type="text" value="S01" maxlength="8" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></div>
     <div class="field"><label>Πλευρά</label><select id="inSide"><option>Δεξιά</option><option>Αριστερά</option></select></div>
     <div class="field"><label>Μυς</label><select id="inMuscle"><option>Δικέφαλος βραχιόνιος</option><option>Καμπτήρες αντιβραχίονα</option><option>Εκτείνοντες αντιβραχίονα</option><option>Άλλος μυς</option></select></div>
     <div class="field"><label>Πρωτόκολλο</label><input id="inProto" type="text" value="10x3s Ισομετρικές"></div>
   </div>
   <div class="note">Το Marker πατιέται από δεύτερο μέλος της ομάδας όσο διαρκεί η σύσπαση και χρησιμοποιείται ως αναφορά για ευαισθησία, PPV και F1.</div>
+</div>
+
+<div id="recDock">
+  <div class="info"><b><i></i><span id="rdTime" class="mono">0:00</span></b><small id="rdCnt">0 συσπ.</small></div>
+  <button id="dockMarker" class="btn violet" data-label="Marker (κράτα)">Marker (κράτα)</button>
+  <button id="dockStop" class="btn danger" aria-label="Διακοπή καταγραφής">■</button>
 </div>
 
 <div id="toast"></div>
@@ -622,6 +669,8 @@ body.present .legend{font-size:13px}
       det.calibVals.push(rms);
       const el = tMs - det.calibStart;
       $('calibProgBar').style.width = Math.min(100, (el / 4000) * 100) + '%';
+      const remain = Math.max(0, Math.ceil((4000 - el) / 1000));
+      if (remain !== det.lastRemain) { det.lastRemain = remain; $('calibTxt').textContent = 'Χαλάρωσε τον μυ… ' + remain + ' s'; }
       if (el >= 4000 && det.calibVals.length >= 10) {
         const n = det.calibVals.length;
         const mean = det.calibVals.reduce((a, b) => a + b, 0) / n;
@@ -826,7 +875,13 @@ body.present .legend{font-size:13px}
   }
 
   function updateMetrics() {
-    $('rmsVal').textContent = curRms.toFixed(1);
+    $('rmsVal').textContent = curRms >= 100 ? curRms.toFixed(0) : curRms.toFixed(1);
+    document.body.classList.toggle('rec-on', isRecording);
+    if (isRecording) {
+      const el = recStartMs !== null ? Math.max(0, (lastTMs - recStartMs) / 1000) : 0;
+      $('rdTime').textContent = Math.floor(el / 60) + ':' + String(Math.floor(el % 60)).padStart(2, '0');
+      $('rdCnt').textContent = liveEvents.length + ' συσπ.';
+    }
     const gMax = Math.max(det.tOn * 2.2, 120);
     $('gaugeBar').style.width = Math.min(100, 100 * curRms / gMax) + '%';
     const u = $('gaugeOn');
@@ -1017,7 +1072,7 @@ body.present .legend{font-size:13px}
           <button class="btn danger btn-del" style="padding:10px 13px">✕</button>
         </div>
         <div class="detail">
-          <div class="stats4" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stats3">
             <div class="stat"><div class="k">μ₀ / σ₀</div><div class="v mono sm">${s.mu0.toFixed(1)}/${s.sigma0.toFixed(1)}</div></div>
             <div class="stat"><div class="k">h</div><div class="v mono" style="font-size:14px">${s.h}</div></div>
             <div class="stat"><div class="k">Ton / Toff</div><div class="v mono sm">${s.tOn.toFixed(0)}/${s.tOff.toFixed(0)}</div></div>
@@ -1057,7 +1112,7 @@ body.present .legend{font-size:13px}
 
   $('btnCalib').onclick = () => {
     if (isRecording) { toast('Σταμάτησε πρώτα την καταγραφή'); return; }
-    det.calibrating = true; det.calibStart = null; det.calibVals = [];
+    det.calibrating = true; det.calibStart = null; det.calibVals = []; det.lastRemain = null;
     resetDetState(false);
     $('calibProgWrap').style.display = 'block'; $('calibProgBar').style.width = '0%';
     $('calibTxt').style.color = 'var(--cyan)';
@@ -1089,7 +1144,7 @@ body.present .legend{font-size:13px}
       $('btnRec').className = 'btn danger rec';
       $('btnRec').textContent = '■ Διακοπή · 0.0 s';
     } else {
-      isRecording = false;
+      isRecording = false; setMk(false);
       try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (_) {}
       if (det.state === 'active') closeEvent(det.offStartMs !== null ? det.offStartMs : lastTMs);
       $('btnRec').className = 'btn primary rec'; $('btnRec').textContent = '● Έναρξη καταγραφής';
@@ -1112,14 +1167,19 @@ body.present .legend{font-size:13px}
     }
   };
 
-  const mkBtn = $('btnMarker');
-  const setMk = v => { markerHeld = v; mkBtn.classList.toggle('held', v); mkBtn.textContent = v ? 'MARKER ON' : 'Κράτα: Marker'; };
-  mkBtn.addEventListener('touchstart', e => { e.preventDefault(); setMk(true); }, { passive: false });
-  mkBtn.addEventListener('touchend', e => { e.preventDefault(); setMk(false); }, { passive: false });
-  mkBtn.addEventListener('touchcancel', () => setMk(false));
-  mkBtn.addEventListener('mousedown', () => setMk(true));
-  mkBtn.addEventListener('mouseup', () => setMk(false));
-  mkBtn.addEventListener('mouseleave', () => setMk(false));
+  const mkBtns = [$('btnMarker'), $('dockMarker')];
+  const setMk = v => { markerHeld = v; mkBtns.forEach(b => { b.classList.toggle('held', v); b.textContent = v ? 'MARKER ΕΝΕΡΓΟ' : b.dataset.label; }); };
+  mkBtns.forEach(b => {
+    b.addEventListener('touchstart', e => { e.preventDefault(); setMk(true); }, { passive: false });
+    b.addEventListener('touchend', e => { e.preventDefault(); setMk(false); }, { passive: false });
+    b.addEventListener('touchcancel', () => setMk(false));
+    b.addEventListener('mousedown', () => setMk(true));
+    b.addEventListener('mouseup', () => setMk(false));
+    b.addEventListener('mouseleave', () => setMk(false));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  $('dockStop').onclick = () => $('btnRec').click();
+  window.addEventListener('beforeunload', e => { if (isRecording) { e.preventDefault(); e.returnValue = ''; } });
 
   document.querySelectorAll('.tabs button').forEach(b => {
     b.onclick = () => {
@@ -1142,6 +1202,10 @@ body.present .legend{font-size:13px}
     $('sessMain').textContent = ($('inSubject').value.trim() || 'S01') + ' · ' + $('inMuscle').value;
     $('sessSub').textContent = $('inSide').value + ' · ' + ($('inProto').value.trim() || '-');
   };
+  $('inSubject').addEventListener('input', () => {
+    const v = $('inSubject').value.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 8);
+    if (v !== $('inSubject').value) $('inSubject').value = v;
+  });
   ['inSubject', 'inSide', 'inMuscle', 'inProto'].forEach(id => { $(id).addEventListener('input', sumSess); $(id).addEventListener('change', sumSess); });
   sumSess();
   // ---- αποθήκευση ρυθμίσεων ----
