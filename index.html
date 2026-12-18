@@ -9,164 +9,166 @@
 <title>EMG Monitor</title>
 <style>
 :root{
-  --bg:#070b14; --bg2:#0b1220; --card:rgba(20,30,52,.72); --card-solid:#111a2e; --line:rgba(148,163,184,.16);
+  --bg:#070b14; --card:#0f1729; --card2:#131d33; --line:rgba(148,163,184,.14);
   --text:#eef2f8; --muted:#8b9bb4; --dim:#5b6b86;
   --cyan:#22d3ee; --blue:#3b82f6; --emg:#fb7185; --green:#34d399; --amber:#fbbf24; --violet:#a78bfa; --red:#f87171;
-  --r:18px;
+  --r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}
 html{background:var(--bg)}
-body{
-  min-height:100vh; color:var(--text);
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.13), transparent 60%),
-    radial-gradient(700px 500px at -10% 10%, rgba(59,130,246,.12), transparent 60%),
-    var(--bg);
-  background-attachment:fixed;
-  padding:calc(12px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
-}
-.wrap{max-width:1100px;margin:0 auto}
+body{min-height:100vh;color:var(--text);
+  background:radial-gradient(800px 420px at 90% -8%,rgba(34,211,238,.10),transparent 60%),radial-gradient(700px 420px at -10% 0,rgba(59,130,246,.09),transparent 60%),var(--bg);
+  background-attachment:fixed;padding:calc(10px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
+.wrap{max-width:1080px;margin:0 auto}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)} .dim{color:var(--dim)}
-.row{display:flex;align-items:center;gap:8px}
-.between{justify-content:space-between}
-.wrapx{flex-wrap:wrap}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}.wrapx{flex-wrap:wrap}
 
-/* ---------- Header ---------- */
+/* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
-.brand>div:last-child{min-width:0}
-.pill{flex:none}
-input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px;height:20px;padding:0;border-radius:6px;border:1.5px solid var(--dim);background:rgba(0,0,0,.3);display:inline-grid;place-content:center;flex:none}
-input[type=checkbox]:checked{background:var(--cyan);border-color:var(--cyan)}
-input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #04212a;border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.stat .v.sm{font-size:13px;white-space:nowrap}
-.logo{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;
-  background:linear-gradient(135deg,#22d3ee,#3b82f6);box-shadow:0 6px 22px rgba(34,211,238,.35)}
-.logo svg{width:24px;height:24px}
-.brand h1{font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
-.brand p{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:99px;font-size:13px;font-weight:600;
-  background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(248,113,113,.6)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+.logo svg{width:21px;height:21px}
+.brand h1{font-size:18px;font-weight:760;letter-spacing:-.02em;white-space:nowrap}
+.hr{display:flex;align-items:center;gap:8px;flex:none}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:99px;font-size:13px;font-weight:650;background:var(--card);border:1px solid var(--line);color:var(--text);max-width:170px;font-size:12.5px;padding:8px 11px}
+.pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--muted);flex:none}
+.icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
 .dot.ok{background:var(--green);animation:pulse 2s infinite;--c:52,211,153}
 .dot.wait{background:var(--amber);animation:pulse 1s infinite;--c:251,191,36}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--c),.55)}70%{box-shadow:0 0 0 8px rgba(var(--c),0)}100%{box-shadow:0 0 0 0 rgba(var(--c),0)}}
 
-/* ---------- Cards / buttons ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.card h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.card h2 i{width:6px;height:6px;border-radius:2px;background:var(--cyan);display:inline-block}
-.btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);
-  border-radius:12px;padding:10px 14px;font-size:14px;font-weight:650;transition:transform .08s,background .15s}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.38}
-.btn.primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+/* steps */
+.steps{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;font-weight:650;color:var(--dim)}
+.stp{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.stp b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;border:1.5px solid var(--dim);color:var(--dim)}
+.stp.cur{color:var(--text)}.stp.cur b{border-color:var(--cyan);color:var(--cyan)}
+.stp.done{color:var(--green)}.stp.done b{background:var(--green);border-color:var(--green);color:#04210f}
+.steps i{flex:1;height:1.5px;background:var(--line);min-width:8px}
+#statusLine{font-size:11px;margin:-4px 2px 10px;word-break:break-all}
+#statusLine:empty{display:none}
+
+/* cards, buttons */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card .ct{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.banner{text-align:center;padding:20px 16px;background:linear-gradient(180deg,#101a31,#0d1527)}
+.banner p{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 14px}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:650;transition:transform .08s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.38}
+.btn.primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent}
 .btn.danger{background:linear-gradient(135deg,#ef4444,#be123c);border-color:transparent}
-.btn.ghost{background:transparent}
-.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.ghost{background:transparent}.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
 .btn.violet{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .btn.violet.held{box-shadow:0 0 0 3px rgba(167,139,250,.4),0 0 24px rgba(167,139,250,.7)}
-.seg{display:flex;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
-.seg button{flex:1;background:none;border:none;color:var(--muted);padding:7px 8px;font-size:12px;font-weight:650;border-radius:8px;white-space:nowrap}
-.seg button.active{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.btn.rec{flex:1.5;padding:15px 10px;font-size:15px;white-space:nowrap}
+.btn.violet{font-size:14px}
+.seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;background:none;border:none;color:var(--muted);padding:6px 9px;font-size:12px;font-weight:650;border-radius:8px;white-space:nowrap}
+.seg button.active{background:rgba(255,255,255,.13);color:#fff}
 input,select{background:rgba(0,0,0,.3);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:16px;width:100%;outline:none}
 input:focus,select:focus{border-color:var(--cyan)}
 input[type=range]{padding:0;border:none;background:none;accent-color:var(--cyan);height:28px}
-.field label,.lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600;letter-spacing:.02em}
+.field label,.lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}
-.chk input{width:20px;height:20px;accent-color:var(--cyan);padding:0}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;padding:0;border-radius:7px;border:1.5px solid var(--dim);background:rgba(0,0,0,.3);display:inline-grid;place-content:center;flex:none}
+input[type=checkbox]:checked{background:var(--cyan);border-color:var(--cyan)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #04212a;border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-1px,-1px)}
 
-/* ---------- Metrics ---------- */
-.metrics{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-bottom:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-width:0}
-.tile .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tile .v{font-size:32px;font-weight:760;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
-.tile .v small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
-.gauge{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:9px;position:relative;overflow:visible}
-.gauge>b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width .08s linear}
-.gauge>u{position:absolute;top:-3px;width:2px;height:12px;background:var(--green);border-radius:1px;display:none}
-.state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:760;margin-top:12px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
-.state.on{background:rgba(52,211,153,.18);color:var(--green);box-shadow:0 0 18px rgba(52,211,153,.35)}
-.state i{width:8px;height:8px;border-radius:50%;background:currentColor}
+/* metrics */
+.metrics{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.tile .k{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-size:30px;font-weight:760;letter-spacing:-.03em;line-height:1.05;margin-top:6px}
+.tile .v small{font-size:12px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.gauge{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;position:relative}
+.gauge>b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width .08s linear}
+.gauge>u{position:absolute;top:-3px;width:2px;height:11px;background:var(--green);border-radius:1px;display:none}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:760;margin-top:10px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
+.state.on{background:rgba(52,211,153,.18);color:var(--green)}
+.state i{width:7px;height:7px;border-radius:50%;background:currentColor}
 
-/* ---------- Chart ---------- */
-.chartcard{position:relative;transition:box-shadow .15s,border-color .15s}
-.chartcard.hot{border-color:rgba(52,211,153,.7);box-shadow:0 0 0 1px rgba(52,211,153,.35),0 0 38px rgba(52,211,153,.22)}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-weight:600}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+/* chart */
+.chartcard{transition:box-shadow .15s,border-color .15s;position:relative}
+.chartcard.hot{border-color:rgba(52,211,153,.65);box-shadow:0 0 30px rgba(52,211,153,.16)}
+#liveCanvas{width:100%;height:280px;display:block;background:#060a14;border-radius:12px;border:1px solid var(--line);margin:10px 0 8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:600;align-items:center}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
 .legend i.dash{background:none!important;border-top:2px dashed currentColor;height:0}
-#liveCanvas{width:100%;height:290px;display:block;background:linear-gradient(180deg,#060a14,#080e1b);border-radius:14px;border:1px solid var(--line);margin:10px 0}
-.nodata{position:absolute;left:0;right:0;top:50%;text-align:center;color:var(--dim);font-size:13px;pointer-events:none;transform:translateY(-10px)}
+#rateInfo{margin-left:auto;font-size:11px}
+.nodata{position:absolute;left:0;right:0;top:50%;text-align:center;color:var(--dim);font-size:13px;pointer-events:none}
 
-/* ---------- Detection ---------- */
-.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.stat .k{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
-.stat .v{font-size:16px;font-weight:720;margin-top:2px}
-.prog{height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin:8px 0;display:none}
-.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .1s linear}
-.calibtxt{font-size:12.5px;color:var(--amber);margin-top:6px;line-height:1.4}
+/* detection / session */
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0}
+.stat .k{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.stat .v{font-size:15px;font-weight:720;margin-top:2px}
+.stat .v.sm{font-size:13px;white-space:nowrap}
+.prog{height:6px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin:10px 0 0;display:none}
+.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.calibtxt{font-size:13px;color:var(--amber);line-height:1.4}
+.sumline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);margin:10px 0 12px;font-size:14px;font-weight:650}
+.sumline small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;min-height:16px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px}
 
-/* ---------- Events ---------- */
+/* events */
 .sumrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 @media (min-width:700px){.sumrow{grid-template-columns:repeat(4,1fr)}}
 .ev{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .ev:last-child{border-bottom:none}
 .ev .n{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:760;font-size:13px;background:rgba(52,211,153,.16);color:var(--green)}
-.ev .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
-.ev .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:3px}
-.empty{padding:30px 10px;text-align:center;color:var(--dim);font-size:14px;line-height:1.5}
-
-/* ---------- History ---------- */
-.sess{border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:16px;padding:13px;margin-bottom:12px}
-.sess h3{font-size:16px;font-weight:720;letter-spacing:-.01em}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
-.chip{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text)}
+.ev .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.ev .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.empty{padding:28px 10px;text-align:center;color:var(--dim);font-size:14px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.07)}
 .chip b{color:var(--cyan);font-weight:760}
-canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#060a14;border:1px solid var(--line)}
+
+/* history */
+.sess{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:13px;margin-bottom:12px}
+.sess h3{font-size:15px;font-weight:720}
+canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#060a14;border:1px solid var(--line)}
 .detail{margin-top:10px;display:none}
-.evalbox{border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.08);border-radius:14px;padding:11px;margin-top:8px}
-.evalbox h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}
+.evalbox{border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.08);border-radius:13px;padding:11px;margin-top:8px}
+.evalbox h4{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}
 .evgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.evgrid .stat{background:rgba(0,0,0,.28)}
-.note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px}
 
-/* ---------- Tabs ---------- */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(7,11,20,.92) 40%)}
-.tabs>div{display:flex;gap:4px;padding:5px;border-radius:22px;background:rgba(17,26,46,.92);border:1px solid var(--line);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);width:100%;max-width:440px}
-.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:none;background:none;color:var(--muted);
-  font-size:11px;font-weight:700;border-radius:17px}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(7,11,20,.94) 40%)}
+.tabs>div{display:flex;gap:4px;padding:5px;border-radius:22px;background:rgba(17,26,46,.95);border:1px solid var(--line);width:100%;max-width:420px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:none;background:none;color:var(--muted);font-size:11px;font-weight:700;border-radius:17px;position:relative}
 .tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tabs button.active{background:rgba(34,211,238,.14);color:var(--cyan)}
-.tabs .bd{position:absolute;margin:-3px 0 0 14px;background:var(--green);color:#04210f;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px;display:none}
-
+.tabs button.active{background:rgba(34,211,238,.13);color:var(--cyan)}
+.tabs .bd{position:absolute;top:2px;left:calc(50% + 6px);background:var(--green);color:#04210f;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px;display:none}
 .page{display:none}.page.active{display:block}
-#flashOverlay{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;z-index:40;
-  box-shadow:inset 0 0 90px 10px rgba(52,211,153,.55)}
+#flashOverlay{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;z-index:40;box-shadow:inset 0 0 90px 10px rgba(52,211,153,.5)}
 
-/* ---------- CSV modal ---------- */
-#csvModal{display:none;position:fixed;inset:0;background:rgba(2,6,14,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:60;padding:20px;align-items:center;justify-content:center}
-#csvModal .box{background:var(--card-solid);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:520px}
+/* sheets */
+.sheetBg{position:fixed;inset:0;background:rgba(2,6,14,.65);opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}
+.sheetBg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:71;transform:translateY(108%);transition:transform .25s ease;max-height:88vh;overflow:auto;
+  background:#0e1628;border:1px solid var(--line);border-bottom:none;border-radius:24px 24px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet.open{transform:translateY(0)}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--dim);margin:0 auto 14px;opacity:.6}
+.sheet h2{font-size:18px;font-weight:740;margin-bottom:4px}
+.sheet h5{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+.sheet .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+
+#csvModal{display:none;position:fixed;inset:0;background:rgba(2,6,14,.82);z-index:80;padding:20px;align-items:center;justify-content:center}
+#csvModal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:520px}
 #csvModal textarea{width:100%;height:200px;background:#050811;color:#cbd5e1;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;margin:10px 0}
 
-/* ---------- Wide screens (προβολή σε laptop) ---------- */
 @media (min-width:900px){
   body{padding-left:24px;padding-right:24px}
   #tab-live.active{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
   #tab-live .colL,#tab-live .colR{min-width:0}
   #liveCanvas{height:380px}
-  .metrics{grid-template-columns:1.25fr 1fr 1fr}
 }
-@media (max-width:380px){
-  .tile .v{font-size:26px}
-  .stats4{grid-template-columns:repeat(2,1fr)}
-}
+@media (max-width:380px){.tile .v{font-size:25px}.stats4{grid-template-columns:repeat(2,1fr)}.steps{font-size:11px}}
 </style>
 </head>
 <body>
@@ -175,112 +177,85 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
 
 <header>
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 14 3-9 1.5 2H22"/></svg></div>
-    <div><h1>EMG Monitor</h1><p>Επιφανειακός ΗΜΓ · 1 κανάλι · BLE</p></div>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 14 3-9 1.5 2H22"/></svg></div>
+    <h1>EMG Monitor</h1>
   </div>
-  <div class="pill"><span id="bleDot" class="dot"></span><span id="bleLabel">Αποσυνδεδεμένο</span></div>
+  <div class="hr">
+    <button class="pill" id="connPill"><span id="bleDot" class="dot"></span><span id="bleLabel">Αποσυνδεδεμένο</span></button>
+    <button class="icon" id="btnGear" aria-label="Ρυθμίσεις"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
 </header>
-
-<div class="row wrapx" style="margin-bottom:12px;gap:8px">
-  <button id="btnConnect" class="btn primary" style="flex:1.4">Σύνδεση BLE</button>
-  <button id="btnDemo" class="btn" style="flex:1">Demo</button>
-  <button id="btnStatus" class="btn" style="flex:1" disabled>Status</button>
-</div>
-<div class="row between" style="margin:-4px 2px 12px;gap:10px">
-  <label class="chk" style="font-size:12px;color:var(--muted)"><input type="checkbox" id="chkAllDev"> Εμφάνιση όλων των συσκευών</label>
-  <span id="rateInfo" class="mono muted" style="font-size:12px">0 Hz · 0 fps</span>
-</div>
-<div id="statusLine" class="mono dim" style="font-size:11px;margin:-6px 2px 12px;word-break:break-all"></div>
 
 <!-- ============ ΖΩΝΤΑΝΟ ============ -->
 <div id="tab-live" class="page active">
  <div class="colL">
+  <div class="steps">
+    <div class="stp cur" id="stp1"><b>1</b>Σύνδεση</div><i></i>
+    <div class="stp" id="stp2"><b>2</b>Βαθμονόμηση</div><i></i>
+    <div class="stp" id="stp3"><b>3</b>Καταγραφή</div>
+  </div>
+  <div id="statusLine" class="mono dim"></div>
+
+  <div class="card banner" id="connBanner">
+    <div class="ct" style="font-size:16px">Δεν υπάρχει σύνδεση με τον μυογράφο</div>
+    <p>Άνοιξε τον μυογράφο και πάτα «Σύνδεση BLE». Για να δοκιμάσεις την εφαρμογή χωρίς συσκευή, χρησιμοποίησε το Demo.</p>
+    <div class="row" style="justify-content:center;gap:10px"><button id="btnConnect" class="btn primary" style="min-width:150px">Σύνδεση BLE</button><button id="btnDemo" class="btn">Demo</button></div>
+  </div>
+
   <div class="metrics">
-    <div class="tile">
-      <div class="k">RMS</div>
+    <div class="tile"><div class="k">RMS</div>
       <div class="v mono"><span id="rmsVal">0.0</span><small>µV</small></div>
-      <div class="gauge"><b id="gaugeBar"></b><u id="gaugeOn"></u></div>
-    </div>
-    <div class="tile">
-      <div class="k">Κατάσταση</div>
-      <span id="stateBadge" class="state"><i></i><span id="stateTxt">ΗΡΕΜΙΑ</span></span>
-    </div>
-    <div class="tile">
-      <div class="k">Συσπάσεις</div>
-      <div class="row between"><div class="v mono" id="cntTxt">0</div>
-      <button id="btnResetCnt" class="btn sm ghost" title="Μηδενισμός">↺</button></div>
-    </div>
+      <div class="gauge"><b id="gaugeBar"></b><u id="gaugeOn"></u></div></div>
+    <div class="tile"><div class="k">Κατάσταση</div>
+      <span id="stateBadge" class="state"><i></i><span id="stateTxt">ΗΡΕΜΙΑ</span></span></div>
+    <div class="tile"><div class="k">Συσπάσεις</div>
+      <div class="row between"><div class="v mono" id="cntTxt">0</div><button id="btnResetCnt" class="btn sm ghost" aria-label="Μηδενισμός">↺</button></div></div>
   </div>
 
   <div class="card chartcard" id="chartCard">
-    <div class="row between wrapx" style="gap:8px">
-      <div class="legend">
-        <span><i style="background:var(--emg)"></i>ΗΜΓ</span>
-        <span><i style="background:var(--cyan)"></i>RMS</span>
-        <span style="color:var(--green)"><i class="dash"></i>T<sub>on</sub></span>
-        <span style="color:var(--amber)"><i class="dash"></i>T<sub>off</sub></span>
-        <span><i style="background:var(--violet)"></i>Marker</span>
-      </div>
-    </div>
+    <div class="row between"><span class="ct">Σήμα · 5 s</span>
+      <div class="seg" id="scaleSeg">
+        <button data-v="500">±500</button><button data-v="1000">±1000</button><button data-v="1500" class="active">±1500</button><button data-v="2000">±2000</button>
+      </div></div>
     <canvas id="liveCanvas"></canvas>
-    <div class="nodata" id="noData">Σύνδεσε τη συσκευή ή πάτα Demo</div>
-    <div class="row" style="gap:8px">
-      <div class="seg" id="scaleSeg" style="flex:1.4">
-        <button data-v="500">±500</button><button data-v="1000">±1000</button>
-        <button data-v="1500" class="active">±1500</button><button data-v="2000">±2000</button>
-      </div>
-    </div>
-    <div class="row" style="margin-top:8px;gap:8px">
-      <div class="seg" id="viewSeg" style="flex:1.3">
-        <button data-v="overlay" class="active">Υπερθεμένη</button><button data-v="split">Διπλή</button>
-      </div>
-      <div class="seg" id="winSeg" style="flex:1">
-        <button data-v="100">RMS 100</button><button data-v="200" class="active">RMS 200</button>
-      </div>
+    <div class="nodata" id="noData">Δεν λαμβάνονται δεδομένα</div>
+    <div class="legend">
+      <span><i style="background:var(--emg)"></i>ΗΜΓ</span>
+      <span><i style="background:var(--cyan)"></i>RMS</span>
+      <span style="color:var(--green)"><i class="dash"></i>Ton</span>
+      <span style="color:var(--amber)"><i class="dash"></i>Toff</span>
+      <span><i style="background:var(--violet)"></i>Marker</span>
+      <span id="rateInfo" class="mono">0 Hz · 0 fps</span>
     </div>
   </div>
  </div>
 
  <div class="colR">
   <div class="card">
-    <h2><i></i>Ανίχνευση σύσπασης</h2>
-    <div class="row between" style="gap:10px">
-      <div class="calibtxt" id="calibTxt" style="margin:0;flex:1">Μη βαθμονομημένο. Χαλάρωσε τον μυ και πάτα Βαθμονόμηση.</div>
-      <button id="btnCalib" class="btn primary" disabled>Βαθμονόμηση 4 s</button>
+    <div class="row between" style="gap:12px">
+      <div><div class="ct">Ανίχνευση</div><div class="calibtxt" id="calibTxt" style="margin-top:4px">Χαλάρωσε τον μυ και πάτα Βαθμονόμηση.</div></div>
+      <button id="btnCalib" class="btn primary" disabled style="flex:none">Βαθμονόμηση</button>
     </div>
     <div id="calibProgWrap" class="prog"><div id="calibProgBar"></div></div>
     <div class="stats4">
       <div class="stat"><div class="k">μ₀</div><div class="v mono" id="stMu">–</div></div>
       <div class="stat"><div class="k">σ₀</div><div class="v mono" id="stSig">–</div></div>
-      <div class="stat"><div class="k" style="color:var(--green)">T on</div><div class="v mono" id="stOn">–</div></div>
-      <div class="stat"><div class="k" style="color:var(--amber)">T off</div><div class="v mono" id="stOff">–</div></div>
+      <div class="stat"><div class="k" style="color:var(--green)">Ton</div><div class="v mono" id="stOn">–</div></div>
+      <div class="stat"><div class="k" style="color:var(--amber)">Toff</div><div class="v mono" id="stOff">–</div></div>
     </div>
-    <div class="row between"><span class="lbl" style="margin:0">Παράμετρος h</span><span class="mono" style="font-size:18px;font-weight:760;color:var(--cyan)" id="hVal">3.0</span></div>
+    <div class="row between"><span class="lbl" style="margin:0">Κατώφλι h (Ton = μ₀ + h·σ₀)</span><span class="mono" style="font-size:17px;font-weight:760;color:var(--cyan)" id="hVal">3.0</span></div>
     <input id="hSlider" type="range" min="1" max="15" step="0.5" value="3">
-    <div class="grid2" style="margin-top:4px">
-      <div class="field"><label>Ελάχιστη διάρκεια (ms)</label><input id="minDurIn" type="number" value="50" min="20" max="300" step="10" inputmode="numeric"></div>
-      <div class="field"><label>Hold-off λήξης (ms)</label><input id="minOffIn" type="number" value="300" min="0" max="1000" step="50" inputmode="numeric"></div>
-    </div>
-    <div class="row" style="margin-top:12px;gap:20px">
-      <label class="chk"><input type="checkbox" id="chkFlash" checked> Οπτικός παλμός</label>
-      <label class="chk"><input type="checkbox" id="chkBeep" checked> Ήχος</label>
-    </div>
   </div>
 
   <div class="card">
-    <h2><i></i>Καταγραφή συνεδρίας</h2>
-    <div class="grid2">
-      <div class="field"><label>Κωδικός (όχι όνομα)</label><input id="inSubject" type="text" value="S01" autocapitalize="characters"></div>
-      <div class="field"><label>Πλευρά</label><select id="inSide"><option>Δεξιά</option><option>Αριστερά</option></select></div>
-      <div class="field"><label>Μυς</label><select id="inMuscle">
-        <option>Δικέφαλος βραχιόνιος</option><option>Καμπτήρες αντιβραχίονα</option><option>Εκτείνοντες αντιβραχίονα</option><option>Άλλος μυς</option></select></div>
-      <div class="field"><label>Πρωτόκολλο</label><input id="inProto" type="text" value="10x3s Ισομετρικές"></div>
+    <div class="ct">Καταγραφή</div>
+    <div class="sumline"><div><span id="sessMain">S01 · Δικέφαλος βραχιόνιος</span><small id="sessSub">Δεξιά · 10x3s Ισομετρικές</small></div>
+      <button id="btnEditSess" class="btn sm">Αλλαγή</button></div>
+    <div class="row" style="gap:10px">
+      <button id="btnRec" class="btn primary rec" disabled>● Έναρξη καταγραφής</button>
+      <button id="btnMarker" class="btn violet rec" style="flex:1">Κράτα: Marker</button>
     </div>
-    <div class="row" style="margin-top:14px;gap:10px">
-      <button id="btnRec" class="btn primary" style="flex:1.4;padding:15px;font-size:15px" disabled>● Έναρξη καταγραφής</button>
-      <button id="btnMarker" class="btn violet" style="flex:1;padding:15px">Κράτα: Marker</button>
-    </div>
-    <div class="note">Το Marker πατιέται από δεύτερο μέλος της ομάδας όσο διαρκεί η σύσπαση. Χρησιμοποιείται ως αναφορά για τον υπολογισμό ευαισθησίας, PPV και F1.</div>
+    <div class="hint" id="recHint"></div>
   </div>
  </div>
 </div>
@@ -294,7 +269,7 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
     <div class="tile"><div class="k">Μέση καθυστέρηση</div><div class="v mono"><span id="sumLat">–</span><small>ms</small></div></div>
   </div>
   <div class="card">
-    <div class="row between" style="margin-bottom:4px"><h2 style="margin:0"><i></i>Συσπάσεις τρέχουσας συνεδρίας</h2>
+    <div class="row between" style="margin-bottom:4px"><span class="ct">Συσπάσεις τρέχουσας συνεδρίας</span>
       <button id="btnClearEv" class="btn sm">Καθαρισμός</button></div>
     <div id="eventsList"></div>
   </div>
@@ -303,22 +278,58 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
 <!-- ============ ΙΣΤΟΡΙΚΟ ============ -->
 <div id="tab-history" class="page">
   <div class="card">
-    <h2><i></i>Ιστορικό συνεδριών</h2>
-    <div class="note" style="margin:-4px 0 12px">Τα δεδομένα αποθηκεύονται μόνο τοπικά σε αυτή τη συσκευή (IndexedDB).</div>
+    <div class="ct">Ιστορικό συνεδριών</div>
+    <div class="note" style="margin:4px 0 12px">Τα δεδομένα αποθηκεύονται μόνο τοπικά σε αυτή τη συσκευή.</div>
     <div id="historyList"></div>
   </div>
 </div>
+</div>
 
+<!-- ============ ΣΥΡΤΑΡΙΑ ============ -->
+<div class="sheetBg" id="sheetBg"></div>
+
+<div class="sheet" id="sheetSettings">
+  <div class="grab"></div>
+  <div class="row between"><h2>Ρυθμίσεις</h2><button class="btn sm" data-close>Κλείσιμο</button></div>
+
+  <h5>Σύνδεση</h5>
+  <div class="opt"><label class="chk" for="chkAllDev"><input type="checkbox" id="chkAllDev">Εμφάνιση όλων των συσκευών</label></div>
+  <div class="row" style="margin-top:6px"><button id="btnStatus" class="btn" style="flex:1" disabled>Κατάσταση συσκευής</button></div>
+
+  <h5>Προβολή</h5>
+  <div class="lbl">Γράφημα</div>
+  <div class="seg" id="viewSeg"><button data-v="overlay" class="active">Υπερθεμένη</button><button data-v="split">Διπλή</button></div>
+  <div class="lbl" style="margin-top:12px">Παράθυρο RMS</div>
+  <div class="seg" id="winSeg"><button data-v="100">100 ms</button><button data-v="200" class="active">200 ms</button></div>
+
+  <h5>Ανίχνευση</h5>
+  <div class="grid2">
+    <div class="field"><label>Ελάχιστη διάρκεια (ms)</label><input id="minDurIn" type="number" value="50" min="20" max="300" step="10" inputmode="numeric"></div>
+    <div class="field"><label>Hold-off λήξης (ms)</label><input id="minOffIn" type="number" value="300" min="0" max="1000" step="50" inputmode="numeric"></div>
+  </div>
+
+  <h5>Ανάδραση</h5>
+  <div class="opt"><label class="chk" for="chkFlash"><input type="checkbox" id="chkFlash" checked>Οπτικός παλμός</label></div>
+  <div class="opt"><label class="chk" for="chkBeep"><input type="checkbox" id="chkBeep" checked>Ήχος</label></div>
+</div>
+
+<div class="sheet" id="sheetSession">
+  <div class="grab"></div>
+  <div class="row between"><h2>Στοιχεία συνεδρίας</h2><button class="btn sm primary" data-close>Τέλος</button></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="field"><label>Κωδικός (όχι όνομα)</label><input id="inSubject" type="text" value="S01" autocapitalize="characters"></div>
+    <div class="field"><label>Πλευρά</label><select id="inSide"><option>Δεξιά</option><option>Αριστερά</option></select></div>
+    <div class="field"><label>Μυς</label><select id="inMuscle"><option>Δικέφαλος βραχιόνιος</option><option>Καμπτήρες αντιβραχίονα</option><option>Εκτείνοντες αντιβραχίονα</option><option>Άλλος μυς</option></select></div>
+    <div class="field"><label>Πρωτόκολλο</label><input id="inProto" type="text" value="10x3s Ισομετρικές"></div>
+  </div>
+  <div class="note">Το Marker πατιέται από δεύτερο μέλος της ομάδας όσο διαρκεί η σύσπαση και χρησιμοποιείται ως αναφορά για ευαισθησία, PPV και F1.</div>
 </div>
 
 <div id="csvModal">
   <div class="box">
     <div class="row between"><strong id="csvTitle">Εξαγωγή CSV</strong><button id="btnCloseCsv" class="btn sm">✕</button></div>
     <textarea id="csvArea" readonly></textarea>
-    <div class="row" style="gap:10px">
-      <button id="btnCopyCsv" class="btn primary" style="flex:1">Αντιγραφή CSV</button>
-      <button id="btnDlCsv" class="btn" style="flex:1">Λήψη αρχείου</button>
-    </div>
+    <div class="row" style="gap:10px"><button id="btnCopyCsv" class="btn primary" style="flex:1">Αντιγραφή CSV</button><button id="btnDlCsv" class="btn" style="flex:1">Λήψη αρχείου</button></div>
   </div>
 </div>
 
@@ -450,8 +461,6 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
     $('bleDot').className = 'dot ' + (state === 'ok' ? 'ok' : state === 'wait' ? 'wait' : '');
     $('bleLabel').textContent = label;
     $('btnConnect').textContent = isConnected ? 'Αποσύνδεση' : 'Σύνδεση BLE';
-    $('btnConnect').className = isConnected ? 'btn danger' : 'btn primary';
-    $('btnConnect').style.flex = '1.4';
     $('btnStatus').disabled = !(isConnected && rxChar);
     $('btnCalib').disabled = !(isConnected || demoTimer);
     $('btnRec').disabled = !(isConnected || demoTimer || isRecording);
@@ -596,7 +605,7 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
         det.calibrating = false; det.calibrated = true;
         $('calibProgWrap').style.display = 'none';
         $('calibTxt').style.color = 'var(--green)';
-        $('calibTxt').textContent = '✓ Η βαθμονόμηση ολοκληρώθηκε';
+        $('calibTxt').textContent = '✓ Βαθμονομήθηκε';
         updateThresholds();
       }
     } else {
@@ -790,6 +799,13 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
     $('stateTxt').textContent = curActive ? 'ΣΥΣΠΑΣΗ' : 'ΗΡΕΜΙΑ';
     $('stateBadge').className = 'state' + (curActive ? ' on' : '');
     $('chartCard').classList.toggle('hot', curActive);
+    const live = isConnected || !!demoTimer;
+    $('connBanner').style.display = live ? 'none' : 'block';
+    const sc = (id, c) => { $(id).className = 'stp ' + c; };
+    sc('stp1', live ? 'done' : 'cur');
+    sc('stp2', !live ? '' : det.calibrating ? 'cur' : det.calibrated ? 'done' : 'cur');
+    sc('stp3', isRecording ? 'cur' : (live && det.calibrated) ? 'cur' : '');
+    $('recHint').textContent = isRecording ? 'Καταγραφή σε εξέλιξη…' : !live ? 'Συνδέσου ή ξεκίνα Demo για να ενεργοποιηθεί η καταγραφή.' : !det.calibrated ? 'Συνιστάται βαθμονόμηση ηρεμίας πριν την καταγραφή.' : '';
     $('noData').style.display = (performance.now() - lastDataAt < 1500) ? 'none' : 'block';
     if (performance.now() - lastDataAt >= 1500) { curRms = 0; curActive = false; }
   }
@@ -1005,7 +1021,7 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
     resetDetState(false);
     $('calibProgWrap').style.display = 'block'; $('calibProgBar').style.width = '0%';
     $('calibTxt').style.color = 'var(--cyan)';
-    $('calibTxt').textContent = 'Χαλάρωσε εντελώς τον μυ για 4 s...';
+    $('calibTxt').textContent = 'Χαλάρωσε εντελώς τον μυ για 4 s…';
   };
   $('hSlider').oninput = e => { det.h = parseFloat(e.target.value); $('hVal').textContent = det.h.toFixed(1); updateThresholds(); };
   $('minDurIn').onchange = e => {
@@ -1028,12 +1044,12 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
     if (!isRecording) {
       recSamples = []; liveEvents = []; resetDetState(true); recStartMs = null;
       isRecording = true; renderEvents();
-      $('btnRec').className = 'btn danger'; $('btnRec').style.cssText = 'flex:1.4;padding:15px;font-size:15px';
+      $('btnRec').className = 'btn danger rec';
       $('btnRec').textContent = '■ Διακοπή · 0.0 s';
     } else {
       isRecording = false;
       if (det.state === 'active') closeEvent(det.offStartMs !== null ? det.offStartMs : lastTMs);
-      $('btnRec').className = 'btn primary'; $('btnRec').textContent = '● Έναρξη καταγραφής';
+      $('btnRec').className = 'btn primary rec'; $('btnRec').textContent = '● Έναρξη καταγραφής';
       if (recSamples.length > 1) {
         const durSec = Math.max(0, (recSamples[recSamples.length - 1].tMs - recSamples[0].tMs) / 1000);
         const meanDurMs = liveEvents.length ? liveEvents.reduce((a, c) => a + c.durationMs, 0) / liveEvents.length : 0;
@@ -1070,6 +1086,21 @@ canvas.ov{width:100%;height:96px;display:block;border-radius:11px;background:#06
       window.scrollTo(0, 0);
     };
   });
+  // ---- συρτάρια ----
+  const bg = $('sheetBg');
+  const openSheet = id => { $(id).classList.add('open'); bg.classList.add('open'); };
+  const closeSheets = () => { document.querySelectorAll('.sheet').forEach(x => x.classList.remove('open')); bg.classList.remove('open'); };
+  $('btnGear').onclick = () => openSheet('sheetSettings');
+  $('btnEditSess').onclick = () => openSheet('sheetSession');
+  bg.onclick = closeSheets;
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+  $('connPill').onclick = () => { if (demoTimer) toggleDemo(); else connectBLE(); };
+  const sumSess = () => {
+    $('sessMain').textContent = ($('inSubject').value.trim() || 'S01') + ' · ' + $('inMuscle').value;
+    $('sessSub').textContent = $('inSide').value + ' · ' + ($('inProto').value.trim() || '-');
+  };
+  ['inSubject', 'inSide', 'inMuscle', 'inProto'].forEach(id => { $(id).addEventListener('input', sumSess); $(id).addEventListener('change', sumSess); });
+  sumSess();
   renderEvents();
   renderHistory();
 })();
