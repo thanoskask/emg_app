@@ -93,7 +93,7 @@ input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:soli
 /* chart */
 .chartcard{transition:box-shadow .15s,border-color .15s;position:relative}
 .chartcard.hot{border-color:rgba(52,211,153,.65);box-shadow:0 0 30px rgba(52,211,153,.16)}
-#liveCanvas{width:100%;height:280px;display:block;background:#060a14;border-radius:12px;border:1px solid var(--line);margin:10px 0 8px}
+#liveCanvas{width:100%;height:clamp(220px,40vh,420px);display:block;background:#060a14;border-radius:12px;border:1px solid var(--line);margin:10px 0 8px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:600;align-items:center}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
@@ -169,6 +169,20 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
   #liveCanvas{height:380px}
 }
 @media (max-width:380px){.tile .v{font-size:25px}.stats4{grid-template-columns:repeat(2,1fr)}.steps{font-size:11px}}
+
+.page.active{animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;z-index:90;pointer-events:none;
+  background:rgba(30,41,64,.96);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:14px;font-size:13px;font-weight:650;
+  max-width:88vw;text-align:center;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.chip.demo{background:rgba(251,191,36,.18);color:var(--amber)}
+.calibtxt.warn{color:var(--amber)}
+body.present .steps,body.present #statusLine{display:none}
+body.present .tile .v{font-size:42px}
+body.present .tile .k{font-size:12px}
+body.present #liveCanvas{height:clamp(280px,54vh,600px)}
+body.present .legend{font-size:13px}
 </style>
 </head>
 <body>
@@ -308,6 +322,9 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
     <div class="field"><label>Hold-off λήξης (ms)</label><input id="minOffIn" type="number" value="300" min="0" max="1000" step="50" inputmode="numeric"></div>
   </div>
 
+  <h5>Παρουσίαση</h5>
+  <div class="opt"><label class="chk" for="chkPresent"><input type="checkbox" id="chkPresent">Μεγάλη προβολή (μεγαλύτερο γράφημα και αριθμοί)</label></div>
+
   <h5>Ανάδραση</h5>
   <div class="opt"><label class="chk" for="chkFlash"><input type="checkbox" id="chkFlash" checked>Οπτικός παλμός</label></div>
   <div class="opt"><label class="chk" for="chkBeep"><input type="checkbox" id="chkBeep" checked>Ήχος</label></div>
@@ -324,6 +341,8 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
   </div>
   <div class="note">Το Marker πατιέται από δεύτερο μέλος της ομάδας όσο διαρκεί η σύσπαση και χρησιμοποιείται ως αναφορά για ευαισθησία, PPV και F1.</div>
 </div>
+
+<div id="toast"></div>
 
 <div id="csvModal">
   <div class="box">
@@ -352,7 +371,12 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
 
   let bleDevice = null, bleServer = null, rxChar = null, txChar = null;
   let userDisconnect = false, isConnected = false, rxLineBuf = '';
-  let demoTimer = null, demoMs = 0, audioCtx = null;
+  let demoTimer = null, demoMs = 0, audioCtx = null, wakeLock = null;
+  let toastT = null;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
+  }
 
   let yScaleUV = 1500, viewMode = 'overlay', rmsWinMs = 200;
   const WINDOW_MS = 5000;
@@ -512,6 +536,7 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
   function onDisconnected() {
     rxChar = null; txChar = null; rxLineBuf = '';
     if (!userDisconnect && bleDevice) {
+      toast('Χάθηκε η σύνδεση. Γίνεται επανασύνδεση…');
       setConnUI('wait', 'Επανασύνδεση...');
       setTimeout(async () => {
         if (userDisconnect || !bleDevice) return;
@@ -604,11 +629,19 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
         det.mu0 = mean; det.sigma0 = Math.max(Math.sqrt(variance), 0.1);
         det.calibrating = false; det.calibrated = true;
         $('calibProgWrap').style.display = 'none';
-        $('calibTxt').style.color = 'var(--green)';
-        $('calibTxt').textContent = '✓ Βαθμονομήθηκε';
+        const cv = det.sigma0 / Math.max(det.mu0, 1);
+        if (cv > 0.35) {
+          $('calibTxt').style.color = 'var(--amber)';
+          $('calibTxt').textContent = '⚠ Ασταθής ηρεμία (σ₀/μ₀ = ' + cv.toFixed(2) + '). Επανάλαβε με πλήρη χαλάρωση.';
+          toast('Η βαθμονόμηση δεν ήταν σταθερή');
+        } else {
+          $('calibTxt').style.color = 'var(--green)';
+          $('calibTxt').textContent = '✓ Βαθμονομήθηκε';
+          toast('Η βαθμονόμηση ολοκληρώθηκε');
+        }
         updateThresholds();
       }
-    } else {
+    } else if (det.calibrated) {
       if (det.state === 'idle') {
         if (rms > det.tOn) {
           det.state = 'pending'; det.startMs = tMs;
@@ -731,9 +764,11 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
 
     if (drawRms && det.calibrated) {
       ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
-      for (const [val, col] of [[det.tOn, '#34d399'], [det.tOff, '#fbbf24']]) {
+      for (const [val, col, lbl, dy] of [[det.tOn, '#34d399', 'Ton', -4], [det.tOff, '#fbbf24', 'Toff', 11]]) {
         const y = yFor(val);
         ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(rect.x, y); ctx.lineTo(rect.x + rect.w, y); ctx.stroke();
+        ctx.save(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = '600 10px ui-monospace,Menlo,monospace';
+        ctx.fillText(lbl + ' ' + val.toFixed(0), rect.x + 6, y + dy); ctx.restore();
       }
       ctx.restore();
     }
@@ -796,7 +831,7 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
     $('gaugeBar').style.width = Math.min(100, 100 * curRms / gMax) + '%';
     const u = $('gaugeOn');
     if (det.calibrated) { u.style.display = 'block'; u.style.left = Math.min(100, 100 * det.tOn / gMax) + '%'; } else u.style.display = 'none';
-    $('stateTxt').textContent = curActive ? 'ΣΥΣΠΑΣΗ' : 'ΗΡΕΜΙΑ';
+    $('stateTxt').textContent = curActive ? 'ΣΥΣΠΑΣΗ' : ((isConnected || demoTimer) && !det.calibrated ? 'ΑΝΑΜΟΝΗ' : 'ΗΡΕΜΙΑ');
     $('stateBadge').className = 'state' + (curActive ? ' on' : '');
     $('chartCard').classList.toggle('hot', curActive);
     const live = isConnected || !!demoTimer;
@@ -805,7 +840,10 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
     sc('stp1', live ? 'done' : 'cur');
     sc('stp2', !live ? '' : det.calibrating ? 'cur' : det.calibrated ? 'done' : 'cur');
     sc('stp3', isRecording ? 'cur' : (live && det.calibrated) ? 'cur' : '');
-    $('recHint').textContent = isRecording ? 'Καταγραφή σε εξέλιξη…' : !live ? 'Συνδέσου ή ξεκίνα Demo για να ενεργοποιηθεί η καταγραφή.' : !det.calibrated ? 'Συνιστάται βαθμονόμηση ηρεμίας πριν την καταγραφή.' : '';
+    $('btnRec').disabled = !(isRecording || (live && det.calibrated));
+    $('btnCalib').disabled = !live || isRecording;
+    $('btnCalib').textContent = det.calibrating ? 'Μέτρηση…' : det.calibrated ? 'Επανάληψη' : 'Βαθμονόμηση';
+    $('recHint').textContent = isRecording ? 'Καταγραφή σε εξέλιξη…' : !live ? 'Συνδέσου ή ξεκίνα Demo για να ενεργοποιηθεί η καταγραφή.' : !det.calibrated ? 'Βαθμονόμησε (4 s ηρεμίας) για να ενεργοποιηθεί η καταγραφή.' : '';
     $('noData').style.display = (performance.now() - lastDataAt < 1500) ? 'none' : 'block';
     if (performance.now() - lastDataAt >= 1500) { curRms = 0; curActive = false; }
   }
@@ -846,7 +884,7 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
     const minOff = (s.minOffMs !== undefined) ? s.minOffMs : 0;
     const lines = [
       `# Date,${s.dateISO}`, `# SubjectCode,${s.subjectCode}`, `# Muscle,${s.muscle}`,
-      `# Side,${s.side}`, `# Protocol,${(s.protocol || '').replace(/,/g, ';')}`,
+      `# Side,${s.side}`, `# Demo,${!!s.demo}`, `# Protocol,${(s.protocol || '').replace(/,/g, ';')}`,
       `# Duration_s,${s.durationSec.toFixed(2)}`, `# ActiveRMSWindow_ms,${s.rmsWinMs}`,
       `# Calibration,mu0=${s.mu0.toFixed(3)},sigma0=${s.sigma0.toFixed(3)},h=${s.h.toFixed(2)},Ton=${s.tOn.toFixed(3)},Toff=${s.tOff.toFixed(3)},minDur_ms=${s.minDur},minOff_ms=${minOff}`,
       `# Summary,contractions=${s.contractions.length},meanDur_ms=${s.meanDurMs.toFixed(1)}`
@@ -969,6 +1007,7 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
           <span class="chip">συσπάσεις <b>${s.contractions.length}</b></span>
           <span class="chip">μέση διάρκεια <b>${(s.meanDurMs / 1000).toFixed(2)} s</b></span>
           <span class="chip">RMS <b>${s.rmsWinMs} ms</b></span>
+          ${s.demo ? '<span class="chip demo">DEMO</span>' : ''}
           ${ev ? `<span class="chip" style="background:rgba(167,139,250,.18)">F1 <b style="color:var(--violet)">${(ev.f1 * 100).toFixed(0)}%</b></span>` : ''}
         </div>
         <canvas class="ov"></canvas>
@@ -1017,6 +1056,7 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
   $('btnResetCnt').onclick = $('btnClearEv').onclick = () => { liveEvents = []; resetDetState(true); renderEvents(); };
 
   $('btnCalib').onclick = () => {
+    if (isRecording) { toast('Σταμάτησε πρώτα την καταγραφή'); return; }
     det.calibrating = true; det.calibStart = null; det.calibVals = [];
     resetDetState(false);
     $('calibProgWrap').style.display = 'block'; $('calibProgBar').style.width = '0%';
@@ -1042,12 +1082,15 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
 
   $('btnRec').onclick = async () => {
     if (!isRecording) {
+      if (!det.calibrated) { toast('Κάνε πρώτα βαθμονόμηση'); return; }
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {}); } catch (_) {}
       recSamples = []; liveEvents = []; resetDetState(true); recStartMs = null;
       isRecording = true; renderEvents();
       $('btnRec').className = 'btn danger rec';
       $('btnRec').textContent = '■ Διακοπή · 0.0 s';
     } else {
       isRecording = false;
+      try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (_) {}
       if (det.state === 'active') closeEvent(det.offStartMs !== null ? det.offStartMs : lastTMs);
       $('btnRec').className = 'btn primary rec'; $('btnRec').textContent = '● Έναρξη καταγραφής';
       if (recSamples.length > 1) {
@@ -1059,9 +1102,9 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
           side: $('inSide').value, protocol: $('inProto').value.trim(), durationSec: durSec,
           rmsWinMs, mu0: det.mu0, sigma0: det.sigma0, h: det.h, tOn: det.tOn, tOff: det.tOff,
           minDur: det.minDur, minOffMs: det.minOffMs, meanDurMs,
-          contractions: [...liveEvents], samples: recSamples
+          contractions: [...liveEvents], samples: recSamples, demo: !!demoTimer && !isConnected
         };
-        try { await saveSessionDB(sess); }
+        try { await saveSessionDB(sess); toast('Η συνεδρία αποθηκεύτηκε στο Ιστορικό'); }
         catch (e) { alert('Η συνεδρία δεν αποθηκεύτηκε. Γίνεται εξαγωγή CSV.'); shareOrShowCSV(sess); }
         recSamples = [];
         renderHistory();
@@ -1100,6 +1143,34 @@ canvas.ov{width:100%;height:90px;display:block;border-radius:10px;background:#06
     $('sessSub').textContent = $('inSide').value + ' · ' + ($('inProto').value.trim() || '-');
   };
   ['inSubject', 'inSide', 'inMuscle', 'inProto'].forEach(id => { $(id).addEventListener('input', sumSess); $(id).addEventListener('change', sumSess); });
+  sumSess();
+  // ---- αποθήκευση ρυθμίσεων ----
+  const PK = 'emg_prefs_v1';
+  const setSeg = (id, v) => [...$(id).children].forEach(b => b.classList.toggle('active', b.dataset.v === String(v)));
+  const setSel = (id, v) => { if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
+  const savePrefs = () => { try { localStorage.setItem(PK, JSON.stringify({
+    h: det.h, minDur: det.minDur, minOff: det.minOffMs, win: rmsWinMs, scale: yScaleUV, view: viewMode,
+    flash: $('chkFlash').checked, beep: $('chkBeep').checked, present: $('chkPresent').checked,
+    subj: $('inSubject').value, muscle: $('inMuscle').value, side: $('inSide').value, proto: $('inProto').value })); } catch (_) {} };
+  try {
+    const p = JSON.parse(localStorage.getItem(PK) || 'null');
+    if (p) {
+      if (p.h >= 1 && p.h <= 15) { det.h = p.h; $('hSlider').value = p.h; $('hVal').textContent = p.h.toFixed(1); }
+      if (p.minDur) { det.minDur = p.minDur; $('minDurIn').value = p.minDur; }
+      if (p.minOff !== undefined) { det.minOffMs = p.minOff; $('minOffIn').value = p.minOff; }
+      if (p.win) { rmsWinMs = p.win; setSeg('winSeg', p.win); }
+      if (p.scale) { yScaleUV = p.scale; setSeg('scaleSeg', p.scale); }
+      if (p.view) { viewMode = p.view; setSeg('viewSeg', p.view); }
+      $('chkFlash').checked = p.flash !== false; $('chkBeep').checked = p.beep !== false;
+      $('chkPresent').checked = !!p.present; document.body.classList.toggle('present', !!p.present);
+      if (p.subj) $('inSubject').value = p.subj; if (p.proto) $('inProto').value = p.proto;
+      setSel('inMuscle', p.muscle); setSel('inSide', p.side);
+    }
+  } catch (_) {}
+  $('chkPresent').addEventListener('change', () => document.body.classList.toggle('present', $('chkPresent').checked));
+  document.addEventListener('change', savePrefs);
+  document.addEventListener('input', savePrefs);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.seg')) savePrefs(); });
   sumSess();
   renderEvents();
   renderHistory();
